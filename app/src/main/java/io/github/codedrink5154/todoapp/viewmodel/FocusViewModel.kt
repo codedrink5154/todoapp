@@ -61,6 +61,7 @@ class FocusViewModel : ViewModel() {
 
     /* 更换计时器模式, 并且重新设置目标时间 */
     fun updateMode(newMode: Int) {
+        if (_focusTimerState.value.status != TimerStatus.STOP) return
         _targetTime.update { if (newMode == 0) 25 else _countdownTime.value }
         _focusTimerState.update {
             it.copy(
@@ -112,33 +113,24 @@ class FocusViewModel : ViewModel() {
                                 status = TimerStatus.STOP,
                             )
                         }
+                        break
                     } else {
-                        // 如果是番茄钟模式，则需要更新目标时间，并开启新的计时器
-                        if (_focusTimerState.value.isWorking) {
-                            _targetTime.value = 5
-                            _focusTimerState.update {
-                                it.copy(
-                                    isWorking = false,
-                                    remainingTime = _targetTime.value * 60 * 1000L,
-                                    totalDuration = _targetTime.value * 60 * 1000L,
-                                    status = TimerStatus.PAUSE
-                                )
-                            }
-                        } else {
-                            _targetTime.value = 25
-                            _focusTimerState.update {
-                                it.copy(
-                                    isWorking = true,
-                                    remainingTime = _targetTime.value * 60 * 1000L,
-                                    totalDuration = _targetTime.value * 60 * 1000L,
-                                    status = TimerStatus.PAUSE
-                                )
-                            }
+                        // 如果是番茄钟模式，则需要更新目标时间
+                        val nextIsWorking = !_focusTimerState.value.isWorking
+                        val nextMinutes = if (nextIsWorking) 25 else 5
+                        val nextDuration = nextMinutes * 60_000L
+
+                        _targetTime.value = nextMinutes
+                        endTimeMillis = System.currentTimeMillis() + nextDuration
+                        _focusTimerState.update {
+                            it.copy(
+                                isWorking = nextIsWorking,
+                                remainingTime = nextDuration,
+                                totalDuration = nextDuration,
+                                status = TimerStatus.RUNNING,
+                            )
                         }
-                        _focusTimerState.value.status
-                        startFocusTimer()
                     }
-                    break
                 }
 
                 delay(200.milliseconds)
