@@ -1,0 +1,40 @@
+package io.github.codedrink5154.todoapp.data.repository
+
+import io.github.codedrink5154.todoapp.data.local.dao.UserDao
+import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
+
+class UserRepository(
+    private val userDao: UserDao
+) {
+
+    /* 登录 */
+    suspend fun login(
+        username: String,
+        password: String
+    ): UserEntity? {
+        return userDao.login(username, password)
+    }
+
+    /* 注册 */
+    suspend fun register(
+        username: String,
+        password: String
+    ): Boolean {
+
+        // 1. 检查用户名是否存在
+        val existingUser = userDao.getUserByName(username)
+
+        if (existingUser != null) {
+            return false
+        }
+
+        // 2. 创建用户
+        val user = UserEntity(
+            username = username,
+            password = password
+        )
+
+        // 3. 插入数据库
+        return userDao.insertUser(user) != -1L
+    }
+}
