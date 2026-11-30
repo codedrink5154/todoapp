@@ -2,7 +2,7 @@ package io.github.codedrink5154.todoapp.viewmodel
 
 import androidx.lifecycle.ViewModel
 import io.github.codedrink5154.todoapp.data.PreferencesManager
-import io.github.codedrink5154.todoapp.data.local.entity.User
+import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,15 +12,15 @@ class AppViewModel(
     private val prefsManager: PreferencesManager
 ) : ViewModel() {
 
-    private val _currentUser = MutableStateFlow<User?>(null)
+    private val _currentUser = MutableStateFlow<UserEntity?>(null)
 
-    val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
+    val currentUser: StateFlow<UserEntity?> = _currentUser.asStateFlow()
 
     /* 用于恢复之前的会话（即自动登录） */
     fun restoreSession() {
         val savedName: String? = prefsManager.loadSavedUserName()
         if (_currentUser.value != null || savedName.isNullOrBlank()) return
-        _currentUser.value = User(name = savedName, password = "")
+        _currentUser.value = UserEntity(name = savedName, password = "")
     }
 
     /* 保存当前用户的登录状态 */
@@ -30,7 +30,7 @@ class AppViewModel(
 
     /* 登录，创建新的User对象 */
     fun login(name: String) {
-        _currentUser.value = User(name = name, password = "")
+        _currentUser.value = UserEntity(name = name, password = "")
         storeSession()
     }
 
