@@ -6,7 +6,6 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UserDao {
@@ -17,9 +16,12 @@ interface UserDao {
     @Delete
     suspend fun delete(user: UserEntity)
 
+    @Query("DELETE FROM users WHERE id = :userId")
+    suspend fun deleteById(userId: Int)
+
     @Update
     suspend fun update(user: UserEntity)
 
-    @Query("SELECT * FROM tasks")
-    fun getAllTasks(): Flow<List<UserEntity>>
+    @Query("SELECT * FROM users")
+    suspend fun getAllTasks(): List<UserEntity> // 只需获取一次，不需要Flow式获取
 }
