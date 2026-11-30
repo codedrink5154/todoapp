@@ -3,15 +3,38 @@ package io.github.codedrink5154.todoapp.data.local.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 
 @Dao
 interface UserDao {
+    /* 根据名称查找用户 */
+    @Query("SELECT * FROM users WHERE username = :username ")
+    suspend fun getUserByName(username: String): UserEntity?
 
-    @Insert
-    suspend fun insert(user: UserEntity)
+    /* 根据Id查询用户 */
+    @Query("SELECT * FROM users WHERE id = :id")
+    suspend fun getUserById(id: Int): UserEntity?
+
+    /* 登录验证 */
+    @Query(
+        """
+        SELECT * FROM users
+        WHERE name = :username
+        AND password = :password
+        LIMIT 1
+        """
+    )
+    suspend fun login(
+        username: String,
+        password: String,
+    ): UserEntity?
+
+    /* 插入新用户 */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertUser(user: UserEntity): Long
 
     @Delete
     suspend fun delete(user: UserEntity)
