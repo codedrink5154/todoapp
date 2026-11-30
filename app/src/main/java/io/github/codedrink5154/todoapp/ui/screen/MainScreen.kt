@@ -101,14 +101,14 @@ fun MainScreen(appViewModel: AppViewModel) {
                     UserScreen(
                         innerPadding,
                         onLogout = { appViewModel.logout() },
-                        userName = user?.name ?: "无"
+                        userName = user?.username ?: "无"
                     )
                 }
                 entry<UserModify> {
                     val user by appViewModel.currentUser.collectAsStateWithLifecycle()
                     UserModify(
                         innerPadding,
-                        userName = user?.name ?: "无",
+                        userName = user?.username ?: "无",
                         changeName = { appViewModel.updateName(it) })
                 }
             },

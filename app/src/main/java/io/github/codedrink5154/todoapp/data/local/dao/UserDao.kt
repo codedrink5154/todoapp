@@ -22,7 +22,7 @@ interface UserDao {
     @Query(
         """
         SELECT * FROM users
-        WHERE name = :username
+        WHERE username = :username
         AND password = :password
         LIMIT 1
         """
@@ -46,5 +46,5 @@ interface UserDao {
     suspend fun update(user: UserEntity)
 
     @Query("SELECT * FROM users")
-    suspend fun getAllTasks(): List<UserEntity> // 只需获取一次，不需要Flow式获取
+    suspend fun getAllUsers(): List<UserEntity> // 只需获取一次，不需要Flow式获取
 }

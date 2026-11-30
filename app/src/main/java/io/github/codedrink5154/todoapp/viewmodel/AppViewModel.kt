@@ -20,24 +20,24 @@ class AppViewModel(
     fun restoreSession() {
         val savedName: String? = prefsManager.loadSavedUserName()
         if (_currentUser.value != null || savedName.isNullOrBlank()) return
-        _currentUser.value = UserEntity(name = savedName, password = "")
+        _currentUser.value = UserEntity(username = savedName, password = "")
     }
 
     /* 保存当前用户的登录状态 */
     fun storeSession() {
-        prefsManager.saveUserName(_currentUser.value?.name)
+        prefsManager.saveUserName(_currentUser.value?.username)
     }
 
     /* 登录，创建新的User对象 */
     fun login(name: String) {
-        _currentUser.value = UserEntity(name = name, password = "")
+        _currentUser.value = UserEntity(username = name, password = "")
         storeSession()
     }
 
     /* 更新当前用户的用户名，并且写入到登录凭据中 */
     fun updateName(newName: String) {
         _currentUser.update { user ->
-            user?.copy(name = newName)
+            user?.copy(username = newName)
         }
         storeSession()
     }

@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "users", // 设置表名为"users"
     indices = [
-        Index(value = ["name"], unique = true) // 不允许用户重名
+        Index(value = ["username"], unique = true) // 不允许用户重名
     ]
 )
 data class UserEntity(
