@@ -1,12 +1,15 @@
 package io.github.codedrink5154.todoapp
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.RequiresPermission
 import io.github.codedrink5154.todoapp.notification.NotificationHelper
 
 class AlarmReceiver : BroadcastReceiver() {
 
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     override fun onReceive(context: Context, intent: Intent) {
         // 接收任务Id
         val taskId = intent.getIntExtra("task_id", 1)

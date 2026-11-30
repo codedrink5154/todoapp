@@ -1,9 +1,8 @@
 package io.github.codedrink5154.todoapp.viewmodel
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
-import io.github.codedrink5154.todoapp.data.User
 import io.github.codedrink5154.todoapp.data.PreferencesManager
+import io.github.codedrink5154.todoapp.data.local.entity.User
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,7 +20,7 @@ class AppViewModel(
     fun restoreSession() {
         val savedName: String? = prefsManager.loadSavedUserName()
         if (_currentUser.value != null || savedName.isNullOrBlank()) return
-        _currentUser.value = User(savedName, "")
+        _currentUser.value = User(name = savedName, password = "")
     }
 
     /* 保存当前用户的登录状态 */
@@ -31,7 +30,7 @@ class AppViewModel(
 
     /* 登录，创建新的User对象 */
     fun login(name: String) {
-        _currentUser.value = User(name, "")
+        _currentUser.value = User(name = name, password = "")
         storeSession()
     }
 
