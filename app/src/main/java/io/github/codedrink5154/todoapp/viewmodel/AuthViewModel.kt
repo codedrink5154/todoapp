@@ -54,6 +54,12 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
         _isRegister.update { !it }
     }
 
+    /* 登录,注册后清除成功的状态，避免自动登录 */
+    fun clearSuccessState() {
+        _loginSuccess.value = null
+        _registerSuccess.value = null
+    }
+
     // 注册新的用户
     fun registerNewAccount(name: String, password: String) {
         viewModelScope.launch {

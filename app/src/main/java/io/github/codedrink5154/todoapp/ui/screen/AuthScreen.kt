@@ -73,6 +73,7 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
                 .show()
             viewModel.updatePassword("")
         }
+        viewModel.clearSuccessState()
     }
     // 观察注册结果
     LaunchedEffect(registerSuccess) {
@@ -85,6 +86,7 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
             viewModel.updatePassword("")
             viewModel.updateRepeatPassword("")
         }
+        viewModel.clearSuccessState()
     }
 
     Column(
