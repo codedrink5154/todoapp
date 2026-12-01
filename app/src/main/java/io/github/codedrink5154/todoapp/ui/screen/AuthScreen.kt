@@ -8,8 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,17 +27,65 @@ import io.github.codedrink5154.todoapp.viewmodel.AuthViewModel
 import io.github.codedrink5154.todoapp.navigation.BackStack
 import io.github.codedrink5154.todoapp.navigation.TodoList
 import io.github.codedrink5154.todoapp.data.PreferencesManager
+import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
+import io.github.codedrink5154.todoapp.data.repository.UserRepository
+import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
 
 @Composable
-fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit, viewModel: AuthViewModel = viewModel()) {
+fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
+    // 获取context
+    val context = LocalContext.current
+
+    // 创建数据库
+    val database = remember {
+        DatabaseProvider.getDatabase(context)
+    }
+    // 创建Repository
+    val repository = remember {
+        UserRepository(database.userDao())
+    }
+    // 创建Factory
+    val factory = remember {
+        ViewModelFactory(repository)
+    }
+    // 创建viewModel,以工厂模式创建
+    val viewModel: AuthViewModel = viewModel(factory = factory)
+
     val isRegister = viewModel.isRegister.collectAsStateWithLifecycle().value
 
     val userName = viewModel.name.collectAsStateWithLifecycle().value
     val password = viewModel.password.collectAsStateWithLifecycle().value
     val repeatPassword = viewModel.repeatPassword.collectAsStateWithLifecycle().value
 
-    // 获取context
-    val context = LocalContext.current
+    // 收集登录和注册状态
+    val loginSuccess by viewModel.loginSuccess.collectAsStateWithLifecycle()
+    val registerSuccess by viewModel.registerSuccess.collectAsStateWithLifecycle()
+
+    // 观察登录结果，因为结果的返回是异步的
+    LaunchedEffect(loginSuccess) {
+        if (loginSuccess == true) {
+            viewModel.updatePassword("")
+            onLoginSuccess(userName)
+            BackStack.switchTab(TodoList)
+            Toast.makeText(context, "登录成功", Toast.LENGTH_SHORT).show()
+        } else if (loginSuccess == false) {
+            Toast.makeText(context, "用户名或密码错误,也有可能是用户不存在", Toast.LENGTH_SHORT)
+                .show()
+            viewModel.updatePassword("")
+        }
+    }
+    // 观察注册结果
+    LaunchedEffect(registerSuccess) {
+        if (registerSuccess == true) {
+            Toast.makeText(context, "注册成功!", Toast.LENGTH_SHORT).show()
+            viewModel.switchRegisterState()
+        } else if (registerSuccess == false) {
+            Toast.makeText(context, "该用户已存在,注册失败!", Toast.LENGTH_SHORT).show()
+            viewModel.updateName("")
+            viewModel.updatePassword("")
+            viewModel.updateRepeatPassword("")
+        }
+    }
 
     Column(
         // 防止输入法挡住输入框
@@ -103,19 +153,7 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit, vi
                         // 登录按钮
                         Button(
                             onClick = {
-                                if (viewModel.tryLogin(userName, password)) {
-                                    // 清理密码
-                                    viewModel.updatePassword("")
-                                    // 同步全局用户信息，让“我的”页面立即显示新用户名
-                                    onLoginSuccess(userName)
-                                    // 切换至待办页面
-                                    BackStack.switchTab(TodoList)
-                                    // 自动登录已经在AppViewModel中实现
-                                    Toast.makeText(context, "登录成功!", Toast.LENGTH_SHORT).show()
-                                } else {
-                                    Toast.makeText(context, "用户名或密码错误", Toast.LENGTH_SHORT).show()
-                                    viewModel.updatePassword("")
-                                }
+                                viewModel.tryLogin(userName, password) // TODO: 我不知道怎么获取repository
                             },
                             enabled = userName.isNotBlank() && password.isNotBlank(),
                             modifier = Modifier.fillMaxWidth(),
@@ -161,21 +199,9 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit, vi
                             )
                         }
                         Button(
-                            // 在这里切换Activity
                             onClick = {
-                                val res = viewModel.registerNewAccount(userName, password)
-                                if (res) {
-                                    Toast.makeText(context, "注册成功!", Toast.LENGTH_SHORT).show()
-                                    viewModel.switchRegisterState()
-                                } else {
-                                    Toast.makeText(context, "该用户已存在,注册失败!", Toast.LENGTH_SHORT).show()
-                                    viewModel.updateName("")
-                                    viewModel.updatePassword("")
-                                    viewModel.updateRepeatPassword("")
-
-                                }
+                                viewModel.registerNewAccount(userName, password)
                             },
-
                             enabled =
                                 userName.isNotBlank() &&
                                         password.isNotBlank() &&

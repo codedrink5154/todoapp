@@ -4,23 +4,39 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewModelScope
+import io.github.codedrink5154.todoapp.data.repository.UserRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import sun.security.util.KnownOIDs
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(private val repository: UserRepository) : ViewModel() {
+    /* 是否正在注册 */
     private val _isRegister = MutableStateFlow(false)
+    val isRegister: StateFlow<Boolean> = _isRegister.asStateFlow()
 
+    /* 输入框内容 */
     private val _name = MutableStateFlow("")
     private val _password = MutableStateFlow("")
     private val _repeatPassword = MutableStateFlow("")
 
-    val isRegister: StateFlow<Boolean> = _isRegister.asStateFlow()
-
     val name: StateFlow<String> = _name.asStateFlow()
     val password: StateFlow<String> = _password.asStateFlow()
     val repeatPassword: StateFlow<String> = _repeatPassword.asStateFlow()
+
+    /* 登录注册相关 */
+    private val _isLoading = MutableStateFlow(false)
+    private val _loginSuccess = MutableStateFlow<Boolean?>(null)
+    private val _registerSuccess = MutableStateFlow<Boolean?>(null)
+
+    val isLoading = _isLoading.asStateFlow()
+    val loginSuccess = _loginSuccess.asStateFlow()
+    val registerSuccess = _registerSuccess.asStateFlow()
+
 
     fun updateName(name: String) {
         _name.update { name }
@@ -39,13 +55,37 @@ class AuthViewModel : ViewModel() {
     }
 
     // 注册新的用户
-    fun registerNewAccount(name: String, passwd: String): Boolean {
-        return false
+    fun registerNewAccount(name: String, password: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _registerSuccess.value = null
+            try {
+                val success = repository.register(name, password)
+                _registerSuccess.value = success
+            } catch (e: CancellationException) {
+                _registerSuccess.value = false
+            } finally {
+                _isLoading.value = false
+            }
+        }
     }
 
-    // 登录,返回一个Boolean，表示登录是否成功
-    // TODO: 需要在这里实现登录逻辑
-    fun tryLogin(name: String, password: String): Boolean {
-        return true
+    // 登录
+    fun tryLogin(name: String, password: String) {
+        // 似乎还是放在这里比较好
+        viewModelScope.launch {
+            _isLoading.value = true
+            _loginSuccess.value = null
+            try {
+                val user = repository.login(name, password)
+                // 登录成功-> UserEntity
+                // 登录失败-> null
+                _loginSuccess.value = user != null
+            } catch (e: CancellationException) {
+                _loginSuccess.value = false
+            } finally {
+                _isLoading.value = false
+            }
+        }
     }
 }
