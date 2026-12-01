@@ -52,9 +52,6 @@ class TodoViewModel : ViewModel() {
         _page.value = value
     }
 
-    /* 自增ID, 用于标识任务 */
-    private var nextId: Int = 1
-
     /* 定义任务列表 */
     private val _todoList = mutableStateListOf<TaskEntity>()
     val todoList: List<TaskEntity> = _todoList
@@ -88,7 +85,7 @@ class TodoViewModel : ViewModel() {
 
         _todoList.add(
             TaskEntity(
-                id = nextId++,
+                id = 0,
                 ownerId = _currentUserId.value,
                 title = title,
                 category = _category.value,

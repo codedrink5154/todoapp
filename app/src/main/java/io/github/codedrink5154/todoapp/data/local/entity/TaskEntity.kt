@@ -3,7 +3,7 @@ package io.github.codedrink5154.todoapp.data.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "task")
+@Entity(tableName = "tasks")
 data class TaskEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int,

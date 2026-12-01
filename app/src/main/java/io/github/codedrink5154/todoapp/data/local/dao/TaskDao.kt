@@ -17,7 +17,7 @@ interface TaskDao {
     fun getAllTasks(): Flow<List<TaskEntity>>
 
     /* 查询某个用户的任务 */
-    @Query("SELECT * FROM tasks WHERE userId = :userId")
+    @Query("SELECT * FROM tasks WHERE ownerId = :userId")
     fun getTasksByUserId(userId: Int): Flow<List<TaskEntity>>
 
     /* 创建新的任务 */
