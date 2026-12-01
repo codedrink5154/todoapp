@@ -17,6 +17,11 @@ class UserRepository(
         return userDao.getUserById(id)
     }
 
+    /* 更新用户名, 保持id不变 */
+    suspend fun updateUsername(userEntity: UserEntity) {
+        return userDao.update(userEntity)
+    }
+
     /* 登录 */
     suspend fun login(
         username: String,

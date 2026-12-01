@@ -42,6 +42,7 @@ interface UserDao {
     @Query("DELETE FROM users WHERE id = :userId")
     suspend fun deleteById(userId: Int)
 
+    /* 更新用户信息 */
     @Update
     suspend fun update(user: UserEntity)
 

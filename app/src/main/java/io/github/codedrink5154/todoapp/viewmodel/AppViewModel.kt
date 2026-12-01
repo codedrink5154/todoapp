@@ -73,6 +73,15 @@ class AppViewModel(
         _currentUser.update { user ->
             user?.copy(username = newName)
         }
+        viewModelScope.launch {
+            try {
+                repository.updateUsername(_currentUser.value!!)
+            } catch (e: CancellationException) {
+                Log.d("AppViewModel", "更新用户名时被取消: ${e.message}")
+            } catch (e: Exception) {
+                Log.e("AppViewModel", "更新用户名时发生错误: ${e.message}")
+            }
+        }
     }
 
     /* 退出登录,并且清空登录凭据 */
