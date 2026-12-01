@@ -68,7 +68,6 @@ class AppViewModel(
     }
 
     /* 更新当前用户的用户名 */
-    // TODO: 需要数据库相关操作
     fun updateName(newName: String) {
         _currentUser.update { user ->
             user?.copy(username = newName)
@@ -80,6 +79,22 @@ class AppViewModel(
                 Log.d("AppViewModel", "更新用户名时被取消: ${e.message}")
             } catch (e: Exception) {
                 Log.e("AppViewModel", "更新用户名时发生错误: ${e.message}")
+            }
+        }
+    }
+
+    /* 更新当前用户的用户名 */
+    fun updatePassword(newPassword: String) {
+        _currentUser.update { user ->
+            user?.copy(password = newPassword)
+        }
+        viewModelScope.launch {
+            try {
+                repository.updatePassword(_currentUser.value!!)
+            } catch (e: CancellationException) {
+                Log.d("AppViewModel", "更新密码时被取消: ${e.message}")
+            } catch (e: Exception) {
+                Log.e("AppViewModel", "更新密码时发生错误: ${e.message}")
             }
         }
     }

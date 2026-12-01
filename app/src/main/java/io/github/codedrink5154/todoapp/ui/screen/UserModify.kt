@@ -35,7 +35,12 @@ enum class EditableField {
 }
 
 @Composable
-fun UserModify(innerPadding: PaddingValues, userName: String, changeName: (String) -> Unit) {
+fun UserModify(
+    innerPadding: PaddingValues,
+    userName: String,
+    changeName: (String) -> Unit,
+    changePassword: (String) -> Unit
+) {
 
     // 表示编辑器是否开启
     var editing by rememberSaveable { mutableStateOf<EditableField?>(null) }
@@ -58,6 +63,7 @@ fun UserModify(innerPadding: PaddingValues, userName: String, changeName: (Strin
             maskInput = true,
             onDismiss = { editing = null },
             onConfirm = { newPassword ->
+                changePassword(newPassword.trim())
                 editing = null
             },
         )
