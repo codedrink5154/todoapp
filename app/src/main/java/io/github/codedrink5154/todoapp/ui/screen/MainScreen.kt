@@ -57,6 +57,7 @@ fun MainScreen(appViewModel: AppViewModel) {
         // 检查用户是否登录，以及是否拥有权限
         if (currentUser != null && !NotificationPermission.hasPermission(context)) {
             requestNotificationPermission()
+            BackStack.switchTab(TodoList)
         }
     }
 
