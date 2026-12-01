@@ -1,0 +1,35 @@
+package io.github.codedrink5154.todoapp.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface TaskDao {
+
+    /* 查询所有任务 */
+    @Query("SELECT * FROM tasks")
+    fun getAllTasks(): Flow<List<TaskEntity>>
+
+    /* 查询某个用户的任务 */
+    @Query("SELECT * FROM tasks WHERE userId = :userId")
+    fun getTasksByUserId(userId: Int): Flow<List<TaskEntity>>
+
+    /* 创建新的任务 */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun createNewTask(task: TaskEntity)
+
+    /* 更新任务 */
+    @Update
+    suspend fun updateTask(task: TaskEntity)
+
+    /* 删除任务 */
+    @Delete
+    suspend fun deleteTask(task: TaskEntity)
+
+}
