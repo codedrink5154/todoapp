@@ -6,8 +6,12 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,6 +22,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -40,8 +46,22 @@ import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 @ExperimentalMaterial3Api
 @Composable
 fun MainScreen(appViewModel: AppViewModel) {
+    val isRestoringSession by appViewModel.isRestoringSession.collectAsStateWithLifecycle()
     val currentUser by appViewModel.currentUser.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    /* 恢复会话时不显示内容，防止闪屏 */
+    if (isRestoringSession) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
 
     /* 初始化返回栈 */
     BackStack.stack = rememberNavBackStack(
@@ -55,8 +75,10 @@ fun MainScreen(appViewModel: AppViewModel) {
     // 用户登录触发
     LaunchedEffect(currentUser != null) {
         // 检查用户是否登录，以及是否拥有权限
-        if (currentUser != null && !NotificationPermission.hasPermission(context)) {
-            requestNotificationPermission()
+        if (currentUser != null) {
+            if (!NotificationPermission.hasPermission(context)) {
+                requestNotificationPermission()
+            }
             BackStack.switchTab(TodoList)
         }
     }
