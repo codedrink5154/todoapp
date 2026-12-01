@@ -1,5 +1,7 @@
 package io.github.codedrink5154.todoapp.ui.screen
 
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,6 +42,12 @@ import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 fun MainScreen(appViewModel: AppViewModel) {
     val currentUser by appViewModel.currentUser.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    /* 初始化返回栈 */
+    BackStack.stack = rememberNavBackStack(
+        if (currentUser == null) Auth else TodoList
+    )
+
     /* 保存权限请求函数 */
     val requestNotificationPermission =
         NotificationPermission.rememberNotificationPermissionLauncher()
@@ -51,10 +59,6 @@ fun MainScreen(appViewModel: AppViewModel) {
             requestNotificationPermission()
         }
     }
-
-    BackStack.stack = rememberNavBackStack(
-        if (currentUser == null) Auth else TodoList
-    )
 
     val currentTab = BackStack.getCurrent()
 
@@ -90,7 +94,11 @@ fun MainScreen(appViewModel: AppViewModel) {
                 fadeIn(animationSpec = snap()) togetherWith fadeOut(animationSpec = snap())
             },
             entryProvider = entryProvider {
-                entry<Auth> { AuthScreen(innerPadding, onLoginSuccess = { name -> appViewModel.login(name) }) }
+                entry<Auth> {
+                    AuthScreen(
+                        innerPadding,
+                        onLoginSuccess = { name -> appViewModel.refreshCurrentUser(name) })
+                }
                 entry<TodoList> {
                     val todoViewModel: TodoViewModel = viewModel()
                     TodoListScreen(innerPadding, todoViewModel)

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
+import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.UserRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
@@ -78,12 +79,11 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
 
     // 登录
     fun tryLogin(name: String, password: String) {
-        // 似乎还是放在这里比较好
         viewModelScope.launch {
             _isLoading.value = true
             _loginSuccess.value = null
             try {
-                val user = repository.login(name, password)
+                var user = repository.login(name, password)
                 // 登录成功-> UserEntity
                 // 登录失败-> null
                 _loginSuccess.value = user != null

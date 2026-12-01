@@ -155,7 +155,7 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
                         // 登录按钮
                         Button(
                             onClick = {
-                                viewModel.tryLogin(userName, password) // TODO: 我不知道怎么获取repository
+                                viewModel.tryLogin(userName, password)
                             },
                             enabled = userName.isNotBlank() && password.isNotBlank(),
                             modifier = Modifier.fillMaxWidth(),

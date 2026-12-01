@@ -7,6 +7,16 @@ class UserRepository(
     private val userDao: UserDao
 ) {
 
+    /* 根据name查询用户 */
+    suspend fun getUserByName(name: String): UserEntity? {
+        return userDao.getUserByName(name)
+    }
+
+    /* 根据id查询用户 */
+    suspend fun getUserById(id: Int): UserEntity? {
+        return userDao.getUserById(id)
+    }
+
     /* 登录 */
     suspend fun login(
         username: String,

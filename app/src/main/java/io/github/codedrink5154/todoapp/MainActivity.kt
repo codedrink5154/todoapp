@@ -16,6 +16,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.codedrink5154.todoapp.data.PreferencesManager
+import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
+import io.github.codedrink5154.todoapp.data.repository.UserRepository
 import io.github.codedrink5154.todoapp.notification.NotificationHelper
 import io.github.codedrink5154.todoapp.ui.theme.TodoAppTheme
 import io.github.codedrink5154.todoapp.ui.screen.MainScreen
@@ -27,7 +29,12 @@ class MainActivity : ComponentActivity() {
     private val appViewModel: AppViewModel by viewModels {
         viewModelFactory {
             initializer {
-                AppViewModel(PreferencesManager(applicationContext))
+                val database = DatabaseProvider.getDatabase(applicationContext)
+                val repository = UserRepository(database.userDao())
+                AppViewModel(
+                    prefsManager = PreferencesManager(applicationContext),
+                    repository = repository,
+                )
             }
         }
     }
