@@ -9,7 +9,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import io.github.codedrink5154.todoapp.AlarmReceiver
-import io.github.codedrink5154.todoapp.data.TodoTask
+import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.utils.transformRemindTime
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +22,15 @@ enum class Page {
 }
 
 class TodoViewModel : ViewModel() {
+    /* 当前正在使用的用户Id */
+    private val _currentUserId = MutableStateFlow(0)
+    val currentUserId: StateFlow<Int> = _currentUserId.asStateFlow()
+
+    /* 更新用户Id */
+    fun updateCurrentUserId(userId: Int) {
+        _currentUserId.value = userId
+    }
+
     /* 编辑器是否开启 */
     private val _isAdding = MutableStateFlow(false)
     val isEditorOpen: StateFlow<Boolean> = _isAdding.asStateFlow()
@@ -47,8 +56,8 @@ class TodoViewModel : ViewModel() {
     private var nextId: Int = 1
 
     /* 定义任务列表 */
-    private val _todoList = mutableStateListOf<TodoTask>()
-    val todoList: List<TodoTask> = _todoList
+    private val _todoList = mutableStateListOf<TaskEntity>()
+    val todoList: List<TaskEntity> = _todoList
 
     /* 编辑任务时，任务的标题 */
     private val _title = MutableStateFlow("")
@@ -78,8 +87,9 @@ class TodoViewModel : ViewModel() {
         if (title.isEmpty()) return
 
         _todoList.add(
-            TodoTask(
+            TaskEntity(
                 id = nextId++,
+                ownerId = _currentUserId.value,
                 title = title,
                 category = _category.value,
                 description = _description.value,
@@ -166,7 +176,7 @@ class TodoViewModel : ViewModel() {
     }
 
     /* 创建定时通知任务 */
-    fun createNotificationAlarm(context: Context, task: TodoTask) {
+    fun createNotificationAlarm(context: Context, task: TaskEntity) {
         val taskId = task.id
         val taskTitle = task.title
         val triggerTime = transformRemindTime(task.remind, task.deadline)

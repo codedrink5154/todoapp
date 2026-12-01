@@ -124,7 +124,7 @@ fun MainScreen(appViewModel: AppViewModel) {
                 }
                 entry<TodoList> {
                     val todoViewModel: TodoViewModel = viewModel()
-                    TodoListScreen(innerPadding, todoViewModel)
+                    TodoListScreen(innerPadding, todoViewModel, appViewModel)
                 }
                 entry<Focus> { FocusScreen(innerPadding) }
                 entry<UserPage> {

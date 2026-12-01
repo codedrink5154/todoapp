@@ -101,11 +101,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import io.github.codedrink5154.todoapp.data.TodoTask
+import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.utils.combineUtcDateAndLocalTime
 import io.github.codedrink5154.todoapp.utils.instantToDateTime
 import io.github.codedrink5154.todoapp.utils.longToInstant
 import io.github.codedrink5154.todoapp.utils.toStringZHCN
+import io.github.codedrink5154.todoapp.viewmodel.AppViewModel
 import io.github.codedrink5154.todoapp.viewmodel.Page
 import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 import java.time.Instant
@@ -121,7 +122,10 @@ import javax.swing.border.Border
 fun TodoListScreen(
     innerPadding: PaddingValues,
     todoViewModel: TodoViewModel,
+    appViewModel: AppViewModel,
 ) {
+    /* 更新创建任务时的用户Id */
+    todoViewModel.updateCurrentUserId(appViewModel.currentUser.value?.id ?: 0)
     /* 任务列表 */
     val todos = todoViewModel.todoList
     /* 是否正在添加任务 */
@@ -236,7 +240,7 @@ private fun EmptyTodoState(modifier: Modifier = Modifier) {
 
 @Composable
 private fun MediumTodoRow(
-    task: TodoTask,
+    task: TaskEntity,
     onToggle: () -> Unit,
     onClick: () -> Unit,
     viewModel: TodoViewModel = viewModel()
@@ -321,7 +325,7 @@ private fun MediumTodoRow(
 
 @Composable
 private fun SmallTodoRow(
-    task: TodoTask,
+    task: TaskEntity,
     onToggle: () -> Unit,
     onClick: () -> Unit,
 ) {

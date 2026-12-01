@@ -1,10 +1,15 @@
-package io.github.codedrink5154.todoapp.data
+package io.github.codedrink5154.todoapp.data.local.entity
 
-import kotlinx.serialization.Serializable
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
-@Serializable
-data class TodoTask(
+@Entity(tableName = "task")
+data class TaskEntity(
+    @PrimaryKey(autoGenerate = true)
     val id: Int,
+
+    val ownerId: Int,
+
     val title: String,
     val category: String?,
     val description: String = "",
