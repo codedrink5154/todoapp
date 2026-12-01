@@ -18,7 +18,7 @@ class AlarmReceiver : BroadcastReceiver() {
         NotificationHelper(context).showNotification(
             id = taskId,
             title = taskTitle ?: "您有一个任务即将到期",
-            content = "Ciallo~"
+            content = "请及时处理任务",
         )
     }
 }
