@@ -12,13 +12,13 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TaskDao {
 
-    /* 查询所有任务 */
+    /* 查询所有任务,仅用作调试 */
     @Query("SELECT * FROM tasks")
     fun getAllTasks(): Flow<List<TaskEntity>>
 
-    /* 查询某个用户的任务 */
-    @Query("SELECT * FROM tasks WHERE ownerId = :userId")
-    fun getTasksByUserId(userId: Int): Flow<List<TaskEntity>>
+    /* 查询某个用户的任务, 返回Flow */
+    @Query("SELECT * FROM tasks WHERE ownerId = :ownerId")
+    fun getTasksByUserId(ownerId: Int): Flow<List<TaskEntity>>
 
     /* 创建新的任务 */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
