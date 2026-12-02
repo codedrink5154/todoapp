@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
@@ -283,7 +284,7 @@ private fun MediumTodoRow(
                 ) {
                     Icon(
                         imageVector = if (task.done) {
-                            Icons.Outlined.RadioButtonChecked
+                            Icons.Outlined.CheckCircle
                         } else {
                             Icons.Outlined.RadioButtonUnchecked
                         },
