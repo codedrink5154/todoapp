@@ -26,6 +26,20 @@ fun ZonedDateTime?.toStringZHCN(): String {
     return this.format(DateTimeFormatter.ofPattern("yyyy年MM月dd日 HH:mm"))
 }
 
+/* 将指定时间与当前时间作比较，根据比较结果调整显示效果 */
+fun ZonedDateTime?.toStringZHCNWithComparison(): String {
+    if (this == null) return "无时间"
+    val now = ZonedDateTime.now()
+    return when {
+        this.isBefore(now) -> this.format(DateTimeFormatter.ofPattern("MM月dd日 HH:mm")) + "（已过期）"
+        this.toLocalDate() == now.toLocalDate() -> this.format(DateTimeFormatter.ofPattern("今天 HH:mm"))
+        this.toLocalDate() == now.plusDays(1).toLocalDate() -> this.format(DateTimeFormatter.ofPattern("明天 HH:mm"))
+        this.toLocalDate() == now.plusDays(2).toLocalDate() -> this.format(DateTimeFormatter.ofPattern("后天 HH:mm"))
+        this.toLocalDate().year == now.year -> this.format(DateTimeFormatter.ofPattern("MM月dd日 HH:mm"))
+        else -> this.format(DateTimeFormatter.ofPattern("yyyy年MM月dd日 HH:mm"))
+    }
+}
+
 /* 工具函数，将提醒时间（Int?）转换为Long? */
 // 在这里我们需要对空值做处理
 // 如果提醒时间为空，则不需要提醒；如果截止时间为空，也不需要提醒

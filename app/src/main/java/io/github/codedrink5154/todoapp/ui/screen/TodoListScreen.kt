@@ -80,6 +80,7 @@ import io.github.codedrink5154.todoapp.utils.combineUtcDateAndLocalTime
 import io.github.codedrink5154.todoapp.utils.instantToDateTime
 import io.github.codedrink5154.todoapp.utils.longToInstant
 import io.github.codedrink5154.todoapp.utils.toStringZHCN
+import io.github.codedrink5154.todoapp.utils.toStringZHCNWithComparison
 import io.github.codedrink5154.todoapp.viewmodel.AppViewModel
 import io.github.codedrink5154.todoapp.viewmodel.Page
 import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
@@ -224,7 +225,7 @@ private fun MediumTodoRow(
     viewModel: TodoViewModel = viewModel()
 ) {
     val deadlineString = if (task.deadline != null) {
-        Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toStringZHCN()
+        Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toStringZHCNWithComparison()
     } else "无截止时间"
 
     Surface(
@@ -515,7 +516,7 @@ fun EditTimeRow(label: String, value: Any?, onEdit: () -> Unit) {
             else -> "$value 分钟前"
         }
 
-        is Long -> (longToInstant(value).instantToDateTime()).toStringZHCN()
+        is Long -> (longToInstant(value).instantToDateTime()).toStringZHCNWithComparison()
         else -> "没见过的情况，似乎出现错误啦~"
     }
 
