@@ -1,5 +1,6 @@
 package io.github.codedrink5154.todoapp.data.repository
 
+import android.util.Log
 import io.github.codedrink5154.todoapp.data.local.dao.TaskDao
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import kotlinx.coroutines.flow.Flow
@@ -10,6 +11,7 @@ class TaskRepository(
 
     /* 通过用户Id获取该用户的任务 */
     fun getTaskByUserId(ownerId: Int): Flow<List<TaskEntity>> {
+        Log.d("TaskRepository", "获取了用户 $ownerId 的任务")
         return taskDao.getTasksByUserId(ownerId)
     }
 
@@ -18,18 +20,21 @@ class TaskRepository(
     suspend fun createNewTask(task: TaskEntity?) {
         if (task == null) return
         taskDao.createNewTask(task)
+        Log.d("TaskRepository", "为用户创建了任务,用户id: ${task.ownerId}")
     }
 
     /* 删除任务 */
     suspend fun deleteTask(task: TaskEntity?) {
         if (task == null) return
         taskDao.deleteTask(task)
+        Log.d("TaskRepository", "为用户删除了任务,用户id: ${task.ownerId}")
     }
 
     /* 更新任务 */
     suspend fun updateTask(task: TaskEntity?) {
         if (task == null) return
         taskDao.updateTask(task)
+        Log.d("TaskRepository", "为用户更新了任务,用户id: ${task.ownerId}")
     }
 
 }

@@ -2,10 +2,9 @@ package io.github.codedrink5154.todoapp.viewmodel
 
 import android.app.AlarmManager
 import android.app.PendingIntent
-import androidx.compose.runtime.mutableStateListOf
-import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,9 +12,12 @@ import io.github.codedrink5154.todoapp.AlarmReceiver
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.utils.transformRemindTime
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -31,12 +33,12 @@ class TodoViewModel(
 ) : ViewModel() {
 
     /* 当前正在使用的用户Id */
-    private val _currentUserId = MutableStateFlow(0)
-    val currentUserId: StateFlow<Int> = _currentUserId.asStateFlow()
+    private var _currentUserId = MutableStateFlow(0)
 
     /* 更新用户Id */
     fun updateCurrentUserId(userId: Int) {
         _currentUserId.value = userId
+        Log.d("TodoViewModel", "更新了当前用户Id: $userId")
     }
 
     /* 编辑器是否开启 */
@@ -60,13 +62,14 @@ class TodoViewModel(
         _page.value = value
     }
 
-    /* 定义任务列表，创建数据库，从中获取 */
-    val todoList = repository.getTaskByUserId(_currentUserId.value)
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
+    @OptIn(ExperimentalCoroutinesApi::class)
+    var todoList: StateFlow<List<TaskEntity>> = _currentUserId.flatMapLatest { id ->
+        repository.getTaskByUserId(id)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
 
     /* 编辑任务时，任务的标题 */
     private val _title = MutableStateFlow("")

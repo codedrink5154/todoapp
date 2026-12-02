@@ -73,6 +73,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
+import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.utils.combineUtcDateAndLocalTime
 import io.github.codedrink5154.todoapp.utils.instantToDateTime
@@ -96,6 +97,12 @@ fun TodoListScreen(
     val repository = TaskRepository(taskDao = database.taskDao())
     val factory = ViewModelFactory(repository)
     val todoViewModel: TodoViewModel = viewModel(factory = factory)
+    val currentUser: UserEntity? = appViewModel.currentUser.collectAsStateWithLifecycle().value
+
+    LaunchedEffect(currentUser) {
+        todoViewModel.updateCurrentUserId(currentUser?.id ?: 0)
+    }
+
     /* 任务列表 */
     val todoList by todoViewModel.todoList.collectAsStateWithLifecycle()
     /* 是否正在添加任务 */

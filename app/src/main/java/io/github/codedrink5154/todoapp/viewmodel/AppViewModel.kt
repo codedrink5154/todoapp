@@ -3,12 +3,10 @@ package io.github.codedrink5154.todoapp.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.data.PreferencesManager
 import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.UserRepository
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,6 +47,7 @@ class AppViewModel(
                 prefsManager.clearSavedUser()
             } finally {
                 _isRestoringSession.value = false
+                Log.d("AppViewModel", "恢复了用户${_currentUser.value?.id}")
             }
         }
     }
@@ -75,6 +74,7 @@ class AppViewModel(
         viewModelScope.launch {
             try {
                 repository.updateUsername(_currentUser.value!!)
+                Log.d("AppViewModel", "用户改名成功")
             } catch (e: CancellationException) {
                 Log.d("AppViewModel", "更新用户名时被取消: ${e.message}")
             } catch (e: Exception) {
@@ -83,7 +83,7 @@ class AppViewModel(
         }
     }
 
-    /* 更新当前用户的用户名 */
+    /* 更新当前用户的密码 */
     fun updatePassword(newPassword: String) {
         _currentUser.update { user ->
             user?.copy(password = newPassword)
@@ -103,6 +103,7 @@ class AppViewModel(
     fun logout() {
         _currentUser.value = null
         prefsManager.clearSavedUser()
+        Log.d("AppViewModel", "已退出登录，并清理了登录凭据")
     }
 
     init {
