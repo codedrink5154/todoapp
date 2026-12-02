@@ -123,8 +123,7 @@ fun MainScreen(appViewModel: AppViewModel) {
                         onLoginSuccess = { name -> appViewModel.refreshCurrentUser(name) })
                 }
                 entry<TodoList> {
-                    val todoViewModel: TodoViewModel = viewModel()
-                    TodoListScreen(innerPadding, todoViewModel, appViewModel)
+                    TodoListScreen(innerPadding, appViewModel)
                 }
                 entry<Focus> { FocusScreen(innerPadding) }
                 entry<UserPage> {

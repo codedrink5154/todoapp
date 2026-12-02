@@ -8,11 +8,16 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.AlarmReceiver
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
+import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.utils.transformRemindTime
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 enum class Page {
     OVERVIEW,
@@ -21,7 +26,10 @@ enum class Page {
     REMIND_SET,
 }
 
-class TodoViewModel : ViewModel() {
+class TodoViewModel(
+    private val repository: TaskRepository
+) : ViewModel() {
+
     /* 当前正在使用的用户Id */
     private val _currentUserId = MutableStateFlow(0)
     val currentUserId: StateFlow<Int> = _currentUserId.asStateFlow()
@@ -32,8 +40,8 @@ class TodoViewModel : ViewModel() {
     }
 
     /* 编辑器是否开启 */
-    private val _isAdding = MutableStateFlow(false)
-    val isEditorOpen: StateFlow<Boolean> = _isAdding.asStateFlow()
+    private val _isEditorOpen = MutableStateFlow(false)
+    val isEditorOpen: StateFlow<Boolean> = _isEditorOpen.asStateFlow()
 
     /* 正在编辑的任务ID */
     private val _id = MutableStateFlow<Int?>(null)
@@ -52,9 +60,13 @@ class TodoViewModel : ViewModel() {
         _page.value = value
     }
 
-    /* 定义任务列表 */
-    private val _todoList = mutableStateListOf<TaskEntity>()
-    val todoList: List<TaskEntity> = _todoList
+    /* 定义任务列表，创建数据库，从中获取 */
+    val todoList = repository.getTaskByUserId(_currentUserId.value)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     /* 编辑任务时，任务的标题 */
     private val _title = MutableStateFlow("")
@@ -83,30 +95,37 @@ class TodoViewModel : ViewModel() {
         val title = _title.value.trim()
         if (title.isEmpty()) return
 
-        _todoList.add(
-            TaskEntity(
-                id = 0,
-                ownerId = _currentUserId.value,
-                title = title,
-                category = _category.value,
-                description = _description.value,
-                deadline = _deadline.value,
-                remind = _remind.value,
-                done = false,
-                createdAt = System.currentTimeMillis(),
-            )
+        // TODO 增加任务相关代码
+        val newTask = TaskEntity(
+            id = 0,
+            ownerId = _currentUserId.value,
+            title = title,
+            category = _category.value,
+            description = _description.value,
+            deadline = _deadline.value,
+            remind = _remind.value,
+            done = false,
+            createdAt = System.currentTimeMillis(),
         )
+
+        viewModelScope.launch {
+            repository.createNewTask(newTask)
+        }
 
         addTaskDone()
     }
 
     /* 调整某个任务的完成/未完成状态 */
     fun toggleDone(id: Int) {
-        val index = _todoList.indexOfFirst { it.id == id }
+        val index = todoList.value.indexOfFirst { it.id == id }
         if (index < 0) return
 
-        val task = _todoList[index]
-        _todoList[index] = task.copy(done = !task.done)
+        val task = todoList.value[index] // 需要修改状态的任务
+        val newTask = task.copy(done = !task.done) // 修改状态
+
+        viewModelScope.launch {
+            repository.updateTask(newTask)
+        }
     }
 
     /* 重置编辑器的临时状态 */
@@ -122,39 +141,42 @@ class TodoViewModel : ViewModel() {
     /* 添加任务 */
     fun addTask() {
         clearForm()
-        _isAdding.value = true
+        _isEditorOpen.value = true
     }
 
     fun addTaskDone() {
         clearForm()
-        _isAdding.value = false
+        _isEditorOpen.value = false
     }
 
     fun editTask(id: Int) {
         _id.value = id // 更新id
         clearForm()
-        val index = _todoList.indexOfFirst { it.id == id } // 取得制定任务的index
-        if (index == -1) return
-        _title.value = _todoList[index].title
-        _description.value = _todoList[index].description
-        _category.value = _todoList[index].category
-        _deadline.value = _todoList[index].deadline
-        _remind.value = _todoList[index].remind
+        val index = todoList.value.indexOfFirst { it.id == id }
+        if (index < 0) return
+        _title.value = todoList.value[index].title
+        _description.value = todoList.value[index].description
+        _category.value = todoList.value[index].category
+        _deadline.value = todoList.value[index].deadline
+        _remind.value = todoList.value[index].remind
         openEditor()
     }
 
     fun syncToList() {
-        val index = _todoList.indexOfFirst { it.id == _id.value }
+        val index = todoList.value.indexOfFirst { it.id == _id.value }
         val draftTitle = _title.value.trim()
         if (index < 0) return
-        val oldTitle = _todoList[index].title
-        _todoList[index] = _todoList[index].copy(
+        val oldTitle = todoList.value[index].title
+        val newTask = todoList.value[index].copy(
             title = if (draftTitle.isBlank()) oldTitle else _title.value,
             description = _description.value,
             category = _category.value,
             deadline = _deadline.value,
             remind = _remind.value,
         )
+        viewModelScope.launch {
+            repository.updateTask(newTask)
+        }
     }
 
     /* 编辑任务 */
@@ -165,7 +187,7 @@ class TodoViewModel : ViewModel() {
     /* 关闭任务编辑器 */
     fun closeEditor(context: Context) {
         syncToList()
-        _todoList.firstOrNull { it.id == _id.value }?.let {
+        todoList.value.firstOrNull { it.id == _id.value }?.let {
             createNotificationAlarm(context, it)
         }
         clearForm()
@@ -211,7 +233,9 @@ class TodoViewModel : ViewModel() {
     fun removeTask(
         id: Int
     ) {
-        _todoList.removeAll { it.id == id }
+        viewModelScope.launch {
+            repository.deleteTask(todoList.value.firstOrNull { it.id == id })
+        }
     }
 
     /* 更新编辑器状态 */

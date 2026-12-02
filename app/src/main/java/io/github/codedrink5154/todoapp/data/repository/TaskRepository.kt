@@ -9,9 +9,27 @@ class TaskRepository(
 ) {
 
     /* 通过用户Id获取该用户的任务 */
-    fun getTaskByUserId(ownerId: Int?): Flow<List<TaskEntity>> {
-        if (ownerId == null) return
-        else return taskDao.getTasksByUserId(ownerId)
+    fun getTaskByUserId(ownerId: Int): Flow<List<TaskEntity>> {
+        return taskDao.getTasksByUserId(ownerId)
+    }
+
+    /* 创建新任务 */
+    /* 保险起见先用可空类型 */
+    suspend fun createNewTask(task: TaskEntity?) {
+        if (task == null) return
+        taskDao.createNewTask(task)
+    }
+
+    /* 删除任务 */
+    suspend fun deleteTask(task: TaskEntity?) {
+        if (task == null) return
+        taskDao.deleteTask(task)
+    }
+
+    /* 更新任务 */
+    suspend fun updateTask(task: TaskEntity?) {
+        if (task == null) return
+        taskDao.updateTask(task)
     }
 
 }
