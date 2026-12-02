@@ -31,13 +31,12 @@ fun ZonedDateTime?.toStringZHCNWithComparison(): String {
     if (this == null) return "无时间"
     val now = ZonedDateTime.now()
     return when {
-        this.isBefore(now) -> this.format(DateTimeFormatter.ofPattern("MM月dd日 HH:mm")) + "（已过期）"
         this.toLocalDate() == now.toLocalDate() -> this.format(DateTimeFormatter.ofPattern("今天 HH:mm"))
         this.toLocalDate() == now.plusDays(1).toLocalDate() -> this.format(DateTimeFormatter.ofPattern("明天 HH:mm"))
         this.toLocalDate() == now.plusDays(2).toLocalDate() -> this.format(DateTimeFormatter.ofPattern("后天 HH:mm"))
         this.toLocalDate().year == now.year -> this.format(DateTimeFormatter.ofPattern("MM月dd日 HH:mm"))
         else -> this.format(DateTimeFormatter.ofPattern("yyyy年MM月dd日 HH:mm"))
-    }
+    } + if (this.isBefore(now)) "（已过期）" else ""
 }
 
 /* 工具函数，将提醒时间（Int?）转换为Long? */
