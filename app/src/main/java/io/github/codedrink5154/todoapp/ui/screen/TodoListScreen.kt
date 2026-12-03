@@ -132,6 +132,7 @@ fun TodoListScreen(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
+            Spacer(Modifier.height(10.dp))
 
             if (todoList.isEmpty()) {
                 EmptyTodoState(
@@ -150,7 +151,7 @@ fun TodoListScreen(
                         top = 4.dp,
                         bottom = 96.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(items = todoList, key = { it.id }) { task ->
                         MediumTodoRow(
@@ -249,67 +250,15 @@ private fun MediumTodoRow(
             modifier = Modifier
                 .height(50.dp)
                 .fillMaxWidth()
-                .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(
-                modifier = Modifier.fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                horizontalAlignment = Alignment.Start,
-            ) {
-                // 任务标题
-                Text(
-                    text = task.title,
-                    modifier = Modifier,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textDecoration = if (task.done) {
-                        TextDecoration.LineThrough
-                    } else {
-                        TextDecoration.None
-                    },
-                    color = if (task.done) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-
-                // 显示截止时间
-                Text(
-                    text = deadlineString,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = timeColor,
-                )
-
-            }
             Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start,
             ) {
-                if (!task.done && task.remind != null) {
-                    Icon(
-                        imageVector = Icons.Default.Alarm,
-                        contentDescription = "表示该任务会在未来提醒",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                // 删除任务
-                IconButton(
-                    onClick = { viewModel.removeTask(task.id) },
-                    modifier = Modifier.size(28.dp),
-                ) {
-                    Icon(
-                        Icons.Outlined.Delete,
-                        "删除任务",
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(23.dp),
-                    )
-                }
-                // 完成按钮
                 IconToggleButton(
                     checked = task.done,
                     onCheckedChange = { onToggle() },
@@ -323,10 +272,71 @@ private fun MediumTodoRow(
                         },
                         contentDescription = if (task.done) "标记为未完成" else "标记为完成",
                         tint = if (task.done) {
-                            MaterialTheme.colorScheme.inverseOnSurface
+                            MaterialTheme.colorScheme.onSurface
                         } else {
                             MaterialTheme.colorScheme.secondary
                         },
+                        modifier = Modifier.size(23.dp),
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Column(
+                    modifier = Modifier.fillMaxHeight(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.Start,
+                ) {
+                    // 任务标题
+                    Text(
+                        text = task.title,
+                        modifier = Modifier,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textDecoration = if (task.done) {
+                            TextDecoration.LineThrough
+                        } else {
+                            TextDecoration.None
+                        },
+                        color = if (task.done) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+
+                    if (deadlineString.isNotBlank()) {
+                        Spacer(Modifier.height(2.dp))
+                        // 显示截止时间
+                        Text(
+                            text = deadlineString,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = timeColor,
+                        )
+                    }
+                }
+            }
+            Row(
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(end = 8.dp),
+            ) {
+                if (!task.done && task.remind != null) {
+                    Icon(
+                        imageVector = Icons.Default.Alarm,
+                        contentDescription = "表示该任务会在未来提醒",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(Modifier.width(4.dp))
+                IconButton(
+                    onClick = { viewModel.removeTask(task.id) },
+                    modifier = Modifier.size(28.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.Delete,
+                        "删除任务",
+                        tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(23.dp),
                     )
                 }
