@@ -17,7 +17,17 @@ interface TaskDao {
     fun getAllTasks(): Flow<List<TaskEntity>>
 
     /* 查询某个用户的任务, 返回Flow */
-    @Query("SELECT * FROM tasks WHERE ownerId = :ownerId")
+    // 默认按截止时间排序
+    @Query(
+        """
+        SELECT * FROM tasks
+        WHERE ownerId = :ownerId
+        ORDER BY
+            done ASC,
+            CASE WHEN deadline IS NULL THEN 1 ELSE 0 END ASC,
+            deadline ASC
+    """
+    )
     fun getTasksByUserId(ownerId: Int): Flow<List<TaskEntity>>
 
     /* 创建新的任务 */
