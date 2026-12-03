@@ -250,7 +250,6 @@ private fun MediumTodoRow(
                 Text(
                     text = task.title,
                     modifier = Modifier,
-                    fontWeight = FontWeight.ExtraBold,
                     style = MaterialTheme.typography.bodyLarge,
                     textDecoration = if (task.done) {
                         TextDecoration.LineThrough
@@ -262,10 +261,11 @@ private fun MediumTodoRow(
                     } else {
                         MaterialTheme.colorScheme.onSurface
                     },
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
 
+                // 显示截止时间
                 Text(
                     text = deadlineString,
                     style = MaterialTheme.typography.bodySmall,
@@ -274,11 +274,13 @@ private fun MediumTodoRow(
 
             }
             Row {
+                // 删除任务
                 IconButton(
                     onClick = { viewModel.removeTask(task.id) }
                 ) {
                     Icon(Icons.Outlined.Delete, "删除任务")
                 }
+                // 完成按钮
                 IconToggleButton(
                     checked = task.done,
                     onCheckedChange = { onToggle() },
@@ -297,64 +299,6 @@ private fun MediumTodoRow(
                         },
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SmallTodoRow(
-    task: TaskEntity,
-    onToggle: () -> Unit,
-    onClick: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() },
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = task.title,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 12.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                textDecoration = if (task.done) {
-                    TextDecoration.LineThrough
-                } else {
-                    TextDecoration.None
-                },
-                color = if (task.done) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            IconToggleButton(
-                checked = task.done,
-                onCheckedChange = { onToggle() },
-            ) {
-                Icon(
-                    imageVector = if (task.done) {
-                        Icons.Outlined.RadioButtonChecked
-                    } else {
-                        Icons.Outlined.RadioButtonUnchecked
-                    },
-                    contentDescription = if (task.done) "标记为未完成" else "标记为完成",
-                    tint = if (task.done) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
             }
         }
     }
