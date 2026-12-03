@@ -53,6 +53,15 @@ fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: Stri
                 BackStack.switchTab(Auth)
             }
         )
+        Spacer(Modifier.height(12.dp))
+        ButtonField(
+            title = "关于此App",
+            onClick = { }
+        )
+        ButtonField(
+            title = "设置",
+            onClick = { }
+        )
     }
 }
 
