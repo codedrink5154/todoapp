@@ -232,10 +232,10 @@ private fun MediumTodoRow(
     } else ""
 
     // 设置截止时间字符串:颜色
-    val timeColor = if (task.deadline != null) {
+    val timeColor = if (task.deadline != null && !task.done) {
         val deadlineDate = Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toLocalDate()
         val nowDate = LocalDate.now()
-        if (deadlineDate.year == nowDate.year && deadlineDate.dayOfYear - nowDate.dayOfYear <= 3) MaterialTheme.colorScheme.tertiaryFixed
+        if (deadlineDate.year == nowDate.year && deadlineDate.dayOfYear - nowDate.dayOfYear <= 3) MaterialTheme.colorScheme.error
         else MaterialTheme.colorScheme.secondary
     } else MaterialTheme.colorScheme.secondary
 
