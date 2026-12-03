@@ -228,11 +228,9 @@ private fun MediumTodoRow(
     viewModel: TodoViewModel = viewModel()
 ) {
     // 设置截止时间字符串:文本
-    var deadlineString = if (task.deadline != null) {
+    val deadlineString = if (task.deadline != null) {
         Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toStringZHCNWithComparison()
     } else ""
-
-    if (task.remind != null) deadlineString = deadlineString.plus(" ⏰")
 
     // 设置截止时间字符串:颜色
     val timeColor = if (task.deadline != null && !task.done) {
@@ -288,23 +286,34 @@ private fun MediumTodoRow(
 
             }
             Row(
-                horizontalArrangement = Arrangement.Center,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (!task.done && task.remind != null) {
+                    Icon(
+                        imageVector = Icons.Default.Alarm,
+                        contentDescription = "表示该任务会在未来提醒",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
                 // 删除任务
                 IconButton(
-                    onClick = { viewModel.removeTask(task.id) }
+                    onClick = { viewModel.removeTask(task.id) },
+                    modifier = Modifier.size(28.dp),
                 ) {
                     Icon(
                         Icons.Outlined.Delete,
                         "删除任务",
                         tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(23.dp),
                     )
                 }
                 // 完成按钮
                 IconToggleButton(
                     checked = task.done,
                     onCheckedChange = { onToggle() },
+                    modifier = Modifier.size(28.dp),
                 ) {
                     Icon(
                         imageVector = if (task.done) {
@@ -318,6 +327,7 @@ private fun MediumTodoRow(
                         } else {
                             MaterialTheme.colorScheme.secondary
                         },
+                        modifier = Modifier.size(23.dp),
                     )
                 }
             }
