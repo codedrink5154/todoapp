@@ -70,6 +70,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
@@ -227,9 +228,11 @@ private fun MediumTodoRow(
     viewModel: TodoViewModel = viewModel()
 ) {
     // 设置截止时间字符串:文本
-    val deadlineString = if (task.deadline != null) {
+    var deadlineString = if (task.deadline != null) {
         Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toStringZHCNWithComparison()
     } else ""
+
+    if (task.remind != null) deadlineString = deadlineString.plus(" ⏰")
 
     // 设置截止时间字符串:颜色
     val timeColor = if (task.deadline != null && !task.done) {
@@ -284,7 +287,10 @@ private fun MediumTodoRow(
                 )
 
             }
-            Row {
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 // 删除任务
                 IconButton(
                     onClick = { viewModel.removeTask(task.id) }
