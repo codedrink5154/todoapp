@@ -86,7 +86,9 @@ import io.github.codedrink5154.todoapp.viewmodel.Page
 import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -142,8 +144,8 @@ fun TodoListScreen(
                         .fillMaxWidth()
                         .weight(1f),
                     contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
+                        start = 8.dp,
+                        end = 8.dp,
                         top = 4.dp,
                         bottom = 96.dp,
                     ),
@@ -224,9 +226,18 @@ private fun MediumTodoRow(
     onClick: () -> Unit,
     viewModel: TodoViewModel = viewModel()
 ) {
+    // 设置截止时间字符串:文本
     val deadlineString = if (task.deadline != null) {
         Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toStringZHCNWithComparison()
-    } else "无截止时间"
+    } else ""
+
+    // 设置截止时间字符串:颜色
+    val timeColor = if (task.deadline != null) {
+        val deadlineDate = Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toLocalDate()
+        val nowDate = LocalDate.now()
+        if (deadlineDate.year == nowDate.year && deadlineDate.dayOfYear - nowDate.dayOfYear <= 3) MaterialTheme.colorScheme.tertiaryFixed
+        else MaterialTheme.colorScheme.secondary
+    } else MaterialTheme.colorScheme.secondary
 
     Surface(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
@@ -237,7 +248,7 @@ private fun MediumTodoRow(
             modifier = Modifier
                 .height(50.dp)
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -269,7 +280,7 @@ private fun MediumTodoRow(
                 Text(
                     text = deadlineString,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = timeColor,
                 )
 
             }
@@ -278,7 +289,11 @@ private fun MediumTodoRow(
                 IconButton(
                     onClick = { viewModel.removeTask(task.id) }
                 ) {
-                    Icon(Icons.Outlined.Delete, "删除任务")
+                    Icon(
+                        Icons.Outlined.Delete,
+                        "删除任务",
+                        tint = MaterialTheme.colorScheme.secondary,
+                    )
                 }
                 // 完成按钮
                 IconToggleButton(
@@ -293,9 +308,9 @@ private fun MediumTodoRow(
                         },
                         contentDescription = if (task.done) "标记为未完成" else "标记为完成",
                         tint = if (task.done) {
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.inverseOnSurface
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                            MaterialTheme.colorScheme.secondary
                         },
                     )
                 }
