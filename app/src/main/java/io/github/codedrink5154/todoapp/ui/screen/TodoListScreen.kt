@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
@@ -648,12 +649,32 @@ fun ShowDatePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel = vi
                 )
             }
         }
-        BackBar {
-            onValueChange(
-                combineUtcDateAndLocalTime(datePickerState.selectedDateMillis, localTime)
-            )
-            viewModel.switchPage(Page.OVERVIEW)
+        /* 返回栏 */
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TextButton(onClick = {
+                viewModel.updateDeadline(null)
+                viewModel.switchPage(Page.OVERVIEW)
+            }) {
+                Icon(Icons.Default.Clear, "")
+                Spacer(Modifier.width(8.dp))
+                Text("清除")
+            }
+            TextButton(onClick = {
+                onValueChange(
+                    combineUtcDateAndLocalTime(datePickerState.selectedDateMillis, localTime)
+                )
+                viewModel.switchPage(Page.OVERVIEW)
+            }) {
+                Icon(Icons.Default.CheckCircle, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("完成")
+            }
         }
+        Spacer(Modifier.height(16.dp))
     }
 }
 
