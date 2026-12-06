@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import io.github.codedrink5154.todoapp.navigation.About
 import io.github.codedrink5154.todoapp.navigation.BackStack
 import io.github.codedrink5154.todoapp.navigation.UserModify
 import io.github.codedrink5154.todoapp.navigation.Auth
@@ -56,7 +57,7 @@ fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: Stri
         Spacer(Modifier.height(12.dp))
         ButtonField(
             title = "关于此App",
-            onClick = { }
+            onClick = { BackStack.push(About) }
         )
         ButtonField(
             title = "设置",

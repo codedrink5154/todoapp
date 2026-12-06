@@ -32,6 +32,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.ui.NavDisplay
+import io.github.codedrink5154.todoapp.navigation.About
 import io.github.codedrink5154.todoapp.navigation.Auth
 import io.github.codedrink5154.todoapp.navigation.BackStack
 import io.github.codedrink5154.todoapp.navigation.BottomNavBar
@@ -89,6 +90,7 @@ fun MainScreen(appViewModel: AppViewModel) {
         topBar = {
             when (currentTab) {
                 UserModify -> BackTopBar("修改资料")
+                About -> BackTopBar("关于此App")
                 else ->
                     TopAppBar(
                         title = {
@@ -142,6 +144,9 @@ fun MainScreen(appViewModel: AppViewModel) {
                         changeName = { appViewModel.updateName(it) },
                         changePassword = { appViewModel.updatePassword(it) }
                     )
+                }
+                entry<About> {
+                    AboutScreen(innerPadding)
                 }
             },
         )

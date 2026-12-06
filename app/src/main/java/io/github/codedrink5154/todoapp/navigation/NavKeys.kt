@@ -18,3 +18,6 @@ data object UserPage : NavKey
 
 @Serializable
 data object UserModify : NavKey
+
+@Serializable
+data object About : NavKey
