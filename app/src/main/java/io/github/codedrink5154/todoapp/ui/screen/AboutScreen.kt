@@ -61,11 +61,11 @@ fun AboutScreen(innerPadding: PaddingValues) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.secondary,
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(24.dp))
         ButtonField("代码仓库") { }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         ButtonField("问题反馈") { }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         ButtonField("开发者主页") { }
     }
 }
