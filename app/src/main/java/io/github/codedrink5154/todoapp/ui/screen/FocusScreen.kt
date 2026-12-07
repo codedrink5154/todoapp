@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -20,17 +22,23 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Start
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ExperimentalComposeApi
@@ -41,8 +49,10 @@ import androidx.compose.runtime.isTraceInProgress
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.viewmodel.FocusViewModel
@@ -51,15 +61,36 @@ import io.github.codedrink5154.todoapp.viewmodel.TimerStatus
 @ExperimentalMaterial3Api
 @Composable
 fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewModel()) {
+    // 收集状态流
     var focusTimeState = viewModel.focusTimerState.collectAsStateWithLifecycle().value
     val isTicking = focusTimeState.status
     val isWorking = focusTimeState.isWorking
     val selectedMode by viewModel.selectedMode.collectAsStateWithLifecycle()
     val modes = viewModel.modes
     val targetTime by viewModel.targetTime.collectAsStateWithLifecycle()
+    val coutdownTime by viewModel.countdownTime.collectAsStateWithLifecycle()
+    val countdownTimeEditing by viewModel.countdownTimeEditing.collectAsStateWithLifecycle()
 
-    val minutes = focusTimeState.remainingTime / 60_000
+    /* 设置时分秒 */
+    var hours: Long = 0
+    var minutes = focusTimeState.remainingTime / 60_000
+    if (minutes > 60) {
+        hours = minutes / 60
+        minutes %= 60
+    }
     val seconds = (focusTimeState.remainingTime % 60_000) / 1000
+
+    /* 格式化需要显示的字符串 */
+    var remainTimeStr =
+        if (hours > 0) "%02d:%02d:%02d".format(hours, minutes, seconds) else "%02d:%02d".format(minutes, seconds)
+
+
+    /* 是否显示倒计时编辑器 */
+    if (countdownTimeEditing) CountdownTimeEditDialog(
+        value = coutdownTime,
+        onValueChange = { viewModel.updateCountdownTime(it) },
+        onDismissRequest = { viewModel.closeEditor() },
+    )
 
     @Composable
     fun TimeControlButtonRow() {
@@ -71,10 +102,10 @@ fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewMod
         ) {
             /* 设置按钮 */
             IconButton(
-                onClick = {},
+                onClick = { viewModel.openEditor() },
                 enabled = selectedMode == 1,
             ) {
-                Icon(Icons.Default.Settings, "")
+                Icon(Icons.Default.Settings, "用于设置倒计时时长")
             }
             /* 终止专注按钮 */
             IconButton(
@@ -125,7 +156,7 @@ fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewMod
                 color = MaterialTheme.colorScheme.secondary,
             )
             Text(
-                text = "%02d:%02d".format(minutes, seconds),
+                text = remainTimeStr,
                 color = MaterialTheme.colorScheme.primary,
                 fontSize = 48.sp
             )
@@ -171,5 +202,53 @@ fun LinearProgressIndicatorSample(viewModel: FocusViewModel = viewModel()) {
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         LinearProgressIndicator(progress = { animatedProgress })
+    }
+}
+
+/* 用于设置倒计时时间的对话框 */
+@Composable
+fun CountdownTimeEditDialog(value: Int, onValueChange: (String) -> Unit, onDismissRequest: () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismissRequest
+    ) {
+        Card(
+            modifier = Modifier.wrapContentSize(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(top = 8.dp, bottom = 12.dp, start = 16.dp, end = 16.dp).wrapContentSize(),
+            ) {
+                Text(
+                    text = "设定倒计时时长",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "单位：分钟",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Spacer(Modifier.height(12.dp))
+                TextField(
+                    value = if (value == 0) "" else value.toString(),
+                    onValueChange = { onValueChange(it) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(
+                        onClick = { onValueChange("40") },
+                    ) {
+                        Text("重置为默认值")
+                    }
+                }
+            }
+        }
     }
 }

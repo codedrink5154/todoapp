@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import sun.security.ec.point.ProjectivePoint
 import kotlin.math.log
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -37,6 +38,49 @@ class FocusViewModel : ViewModel() {
     /* 用户自行设置的倒计时时间，仅用于倒计时 */
     private var _countdownTime = MutableStateFlow(40)
     val countdownTime: StateFlow<Int> = _countdownTime.asStateFlow()
+
+    /* 倒计时编辑器的开启状态 */
+    private var _countdownTimeEditing = MutableStateFlow(false)
+    val countdownTimeEditing: StateFlow<Boolean> = _countdownTimeEditing.asStateFlow()
+
+    /* 开启倒计时编辑器 */
+    fun openEditor() {
+        _countdownTimeEditing.update { true }
+    }
+
+    /* 关闭倒计时编辑器 */
+    fun closeEditor() {
+        _countdownTimeEditing.update { false }
+    }
+
+    fun updateCountdownTime(value: String) {
+        _countdownTime.update { value.toIntSafely() ?: 0 }
+        setCountdownTime(value)
+    }
+
+    fun String.toIntSafely(): Int? {
+        if (this.trim().filter { it in '0'..'9' }.isBlank()) return null
+        return this.trim().filter { it in '0'..'9' }.toIntOrNull()
+    }
+
+    fun setCountdownTime(newCountdownTimeStr: String) {
+        if (newCountdownTimeStr.trim().isBlank()) return
+        // TODO: 这里非常容易崩溃!
+        val newCountdownTime: Int = newCountdownTimeStr.toIntSafely() ?: 40
+        // 防止错误状态
+        if (!_countdownTimeEditing.value) return
+        // 设置倒计时时间
+        _countdownTime.update { newCountdownTime }
+        // 设置目标时间
+        _targetTime.update { newCountdownTime }
+        // 更新剩余时间
+        _focusTimerState.update {
+            it.copy(
+                remainingTime = _targetTime.value * 60 * 1000L,
+                totalDuration = _targetTime.value * 60 * 1000L,
+            )
+        }
+    }
 
     /* 计时器状态 */
     private var _focusTimerState = MutableStateFlow(FocusTimerState(_targetTime.value * 60 * 1000L))
