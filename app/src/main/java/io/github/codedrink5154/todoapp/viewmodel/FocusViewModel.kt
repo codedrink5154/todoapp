@@ -86,6 +86,9 @@ class FocusViewModel : ViewModel() {
     private var _focusTimerState = MutableStateFlow(FocusTimerState(_targetTime.value * 60 * 1000L))
     val focusTimerState: StateFlow<FocusTimerState> = _focusTimerState.asStateFlow()
 
+    /* 支持的计时模式 */
+    val modes = listOf("番茄钟", "倒计时")
+
     /* 当前选中的模式 */
     private var _selectedMode = MutableStateFlow<Int>(0)
     val selectedMode: StateFlow<Int> = _selectedMode.asStateFlow()
@@ -95,13 +98,6 @@ class FocusViewModel : ViewModel() {
 
     /* 倒计时结束的时间，单位毫秒，内容是时间戳 */
     private var endTimeMillis = 0L
-
-    /* 支持的计时模式 */
-    val modes = listOf("番茄钟", "倒计时")
-
-    /* 时间设置面板是否开启 */
-    private var _editorOpen = MutableStateFlow(false)
-    val editorOpen: StateFlow<Boolean> = _editorOpen.asStateFlow()
 
     /* 更换计时器模式, 并且重新设置目标时间 */
     fun updateMode(newMode: Int) {
@@ -160,6 +156,7 @@ class FocusViewModel : ViewModel() {
                         break
                     } else {
                         // 如果是番茄钟模式，则需要更新目标时间
+                        // 不退出协程，只更新计时状态
                         val nextIsWorking = !_focusTimerState.value.isWorking
                         val nextMinutes = if (nextIsWorking) 25 else 5
                         val nextDuration = nextMinutes * 60_000L
@@ -219,9 +216,7 @@ class FocusViewModel : ViewModel() {
             it.copy(
                 remainingTime = it.totalDuration,
                 status = TimerStatus.STOP,
-                isWorking = false,
             )
         }
-
     }
 }

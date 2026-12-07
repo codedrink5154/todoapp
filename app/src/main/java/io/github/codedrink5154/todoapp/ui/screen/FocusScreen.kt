@@ -74,7 +74,7 @@ fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewMod
     /* 设置时分秒 */
     var hours: Long = 0
     var minutes = focusTimeState.remainingTime / 60_000
-    if (minutes > 60) {
+    if (minutes >= 60) {
         hours = minutes / 60
         minutes %= 60
     }
@@ -103,7 +103,7 @@ fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewMod
             /* 设置按钮 */
             IconButton(
                 onClick = { viewModel.openEditor() },
-                enabled = selectedMode == 1,
+                enabled = selectedMode == 1 && isTicking == TimerStatus.STOP,
             ) {
                 Icon(Icons.Default.Settings, "用于设置倒计时时长")
             }
