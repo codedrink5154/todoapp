@@ -1,5 +1,6 @@
 package io.github.codedrink5154.todoapp.ui.screen
 
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -156,8 +157,9 @@ fun TodoListScreen(
                 ) {
                     items(items = todoList, key = { it.id }) { task ->
                         MediumTodoRow(
+                            context = context,
                             task = task,
-                            onToggle = { todoViewModel.toggleDone(task.id) },
+                            onToggle = { todoViewModel.toggleDone(context, task.id) },
                             onClick = { todoViewModel.editTask(task.id) },
                         )
                     }
@@ -224,6 +226,7 @@ private fun EmptyTodoState(modifier: Modifier = Modifier) {
 
 @Composable
 private fun MediumTodoRow(
+    context: Context,
     task: TaskEntity,
     onToggle: () -> Unit,
     onClick: () -> Unit,
@@ -331,7 +334,7 @@ private fun MediumTodoRow(
                 }
                 Spacer(Modifier.width(4.dp))
                 IconButton(
-                    onClick = { viewModel.removeTask(task.id) },
+                    onClick = { viewModel.removeTask(context, task.id) },
                     modifier = Modifier.size(28.dp),
                 ) {
                     Icon(

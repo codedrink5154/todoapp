@@ -9,6 +9,21 @@ import android.widget.Toast
 import io.github.codedrink5154.todoapp.AlarmReceiver
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 
+/* 根据任务状态调整定时通知,在大部分情况下，应该直接调用此函数而不是下方的函数  */
+fun syncAlarmWithTask(context: Context, task: TaskEntity) {
+    // 任务还未完成
+    if (!task.done) {
+        val triggerTime = transformRemindTime(task.remind, task.deadline)
+        if (triggerTime != null) {
+            createNotificationAlarm(context, task)
+        } else {
+            cancelNotificationAlarm(context, task)
+        }
+    } else {
+        cancelNotificationAlarm(context, task)
+    }
+}
+
 /* 创建定时通知任务 */
 @SuppressLint("ServiceCast")
 fun createNotificationAlarm(context: Context, task: TaskEntity) {
@@ -70,7 +85,6 @@ fun cancelNotificationAlarm(context: Context, task: TaskEntity) {
     pendingIntent?.let {
         alarmManager.cancel(it)
         it.cancel()
+        Toast.makeText(context, "已取消定时通知", Toast.LENGTH_SHORT).show()
     }
-
-    Toast.makeText(context, "已取消定时通知", Toast.LENGTH_SHORT).show()
 }

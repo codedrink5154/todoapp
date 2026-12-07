@@ -11,7 +11,8 @@ import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.AlarmReceiver
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
-import io.github.codedrink5154.todoapp.utils.createNotificationAlarm
+import io.github.codedrink5154.todoapp.utils.cancelNotificationAlarm
+import io.github.codedrink5154.todoapp.utils.syncAlarmWithTask
 import io.github.codedrink5154.todoapp.utils.transformRemindTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -119,12 +120,14 @@ class TodoViewModel(
     }
 
     /* 调整某个任务的完成/未完成状态 */
-    fun toggleDone(id: Int) {
+    fun toggleDone(context: Context, id: Int) {
         val index = todoList.value.indexOfFirst { it.id == id }
         if (index < 0) return
 
         val task = todoList.value[index] // 需要修改状态的任务
         val newTask = task.copy(done = !task.done) // 修改状态
+
+        syncAlarmWithTask(context, newTask)
 
         viewModelScope.launch {
             repository.updateTask(newTask)
@@ -196,7 +199,7 @@ class TodoViewModel(
         val newTask = syncToList()
         // 使用作用域函数(let)简化语法
         newTask?.let {
-            createNotificationAlarm(context, it)
+            syncAlarmWithTask(context, it)
         }
         clearForm()
         _isEditing.value = false
@@ -204,10 +207,16 @@ class TodoViewModel(
 
     /* 移除某个任务 */
     fun removeTask(
+        context: Context,
         id: Int
     ) {
+        // 删除任务时，先取消定时通知
+        val task = todoList.value.firstOrNull { it.id == id }
+        task?.let {
+            cancelNotificationAlarm(context, it)
+        }
         viewModelScope.launch {
-            repository.deleteTask(todoList.value.firstOrNull { it.id == id })
+            repository.deleteTask(task)
         }
     }
 
