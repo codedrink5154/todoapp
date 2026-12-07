@@ -67,7 +67,7 @@ fun cancelNotificationAlarm(context: Context, task: TaskEntity) {
         PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
     )
 
-    pendingIntent.let {
+    pendingIntent?.let {
         alarmManager.cancel(it)
         it.cancel()
     }
