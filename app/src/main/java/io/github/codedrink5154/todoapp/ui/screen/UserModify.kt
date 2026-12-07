@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.navigation.BackStack
@@ -38,7 +39,7 @@ enum class EditableField {
 fun UserModify(
     innerPadding: PaddingValues,
     userName: String,
-    changeName: (String) -> Unit,
+    changeName: (String, (Boolean) -> Unit) -> Unit,
     changePassword: (String) -> Unit
 ) {
 
@@ -51,9 +52,8 @@ fun UserModify(
             title = "修改用户名",
             initialValue = userName,
             onDismiss = { editing = null },
-            onConfirm = { newName ->
-                changeName(newName.trim())
-                editing = null
+            onConfirm = { newName, onResult ->
+                changeName(newName.trim(), onResult)
             },
         )
 
@@ -62,9 +62,10 @@ fun UserModify(
             initialValue = "",
             maskInput = true,
             onDismiss = { editing = null },
-            onConfirm = { newPassword ->
+            errorMessage = "密码修改失败",
+            onConfirm = { newPassword, onResult ->
                 changePassword(newPassword.trim())
-                editing = null
+                onResult(true)
             },
         )
     }
@@ -88,39 +89,86 @@ fun UserInfoEditDialog(
     title: String,
     initialValue: String,
     onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
+    onConfirm: (String, (Boolean) -> Unit) -> Unit,
     maskInput: Boolean = false,
+    errorMessage: String = "用户名已被占用",
 ) {
     var text by rememberSaveable(initialValue) { mutableStateOf(initialValue) }
+    var isError by rememberSaveable { mutableStateOf(false) }
+    var isSaving by rememberSaveable { mutableStateOf(false) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                singleLine = true,
-                visualTransformation = if (maskInput) {
-                    PasswordVisualTransformation('*')
-                } else {
-                    VisualTransformation.None
-                },
-                modifier = Modifier.fillMaxWidth(),
+    Dialog(
+        onDismissRequest = {
+            if (!isSaving) onDismiss()
+        },
+    ) {
+        Card(
+            modifier = Modifier.wrapContentSize(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(text) },
-                enabled = text.isNotBlank(),
-            ) { Text("确定") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
-        },
-    )
+        ) {
+            Column(
+                modifier = Modifier.padding(top = 8.dp, bottom = 12.dp, start = 16.dp, end = 16.dp)
+                    .wrapContentSize(),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.height(12.dp))
+                TextField(
+                    value = text,
+                    onValueChange = {
+                        text = it
+                        isError = false
+                    },
+                    isError = isError,
+                    supportingText = {
+                        if (isError)
+                            Text(errorMessage)
+                    },
+                    enabled = !isSaving,
+                    visualTransformation = if (maskInput) {
+                        PasswordVisualTransformation('*')
+                    } else {
+                        VisualTransformation.None
+                    },
+                    singleLine = true,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(
+                        onClick = onDismiss,
+                        enabled = !isSaving,
+                    ) {
+                        Text("取消")
+                    }
+                    TextButton(
+                        onClick = {
+                            isSaving = true
+                            onConfirm(text) { success ->
+                                isSaving = false
+                                if (success) {
+                                    onDismiss()
+                                } else {
+                                    isError = true
+                                }
+                            }
+                        },
+                        enabled = text.trim().isNotBlank() && !isSaving,
+                    ) {
+                        Text(if (isSaving) "保存中..." else "确定")
+                    }
+                }
+            }
+        }
+    }
 }
-
 
 // 可编辑的条目
 @Composable

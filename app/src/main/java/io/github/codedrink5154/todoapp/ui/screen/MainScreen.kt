@@ -141,7 +141,9 @@ fun MainScreen(appViewModel: AppViewModel) {
                     UserModify(
                         innerPadding,
                         userName = user?.username ?: "无",
-                        changeName = { appViewModel.updateName(it) },
+                        changeName = { newName, onResult ->
+                            appViewModel.updateName(newName, onResult)
+                        },
                         changePassword = { appViewModel.updatePassword(it) }
                     )
                 }

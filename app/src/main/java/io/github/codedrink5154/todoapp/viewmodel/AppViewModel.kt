@@ -67,18 +67,44 @@ class AppViewModel(
     }
 
     /* 更新当前用户的用户名 */
-    fun updateName(newName: String) {
-        _currentUser.update { user ->
-            user?.copy(username = newName)
-        }
+    fun updateName(
+        newName: String,
+        onResult: (Boolean) -> Unit
+    ) {
         viewModelScope.launch {
+            val current = _currentUser.value
+            val normalizedName = newName.trim()
+
+            if (current == null || normalizedName.isBlank()) {
+                onResult(false)
+                return@launch
+            }
+
+            if (current.username == normalizedName) {
+                onResult(true)
+                return@launch
+            }
+
             try {
-                repository.updateUsername(_currentUser.value!!)
+                val existing = repository.getUserByName(normalizedName)
+
+                if (existing != null && existing.id != current.id) {
+                    onResult(false)
+                    return@launch
+                }
+
+                val updated = current.copy(username = normalizedName)
+
+                repository.updateUsername(updated)
+                _currentUser.value = updated
                 Log.d("AppViewModel", "用户改名成功")
+
+                onResult(true)
             } catch (e: CancellationException) {
-                Log.d("AppViewModel", "更新用户名时被取消: ${e.message}")
+                throw e
             } catch (e: Exception) {
                 Log.e("AppViewModel", "更新用户名时发生错误: ${e.message}")
+                onResult(false)
             }
         }
     }
