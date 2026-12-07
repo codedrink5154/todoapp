@@ -41,6 +41,36 @@ fun createNotificationAlarm(context: Context, task: TaskEntity) {
             triggerTime,
             pendingIntent,
         )
-        Toast.makeText(context, "已创建定时通知任务", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, "已创建定时通知", Toast.LENGTH_SHORT).show()
     }
+}
+
+/* 删除定时通知 */
+// 需要外部传入需要取消的任务TaskEntity对象
+@SuppressLint("ServiceCast")
+fun cancelNotificationAlarm(context: Context, task: TaskEntity) {
+    val taskId = task.id
+    val taskTitle = task.title
+    val alarmManager = context.getSystemService(
+        Context.ALARM_SERVICE
+    ) as AlarmManager
+
+    val intent = Intent(context, AlarmReceiver::class.java).apply {
+        putExtra("task_id", taskId)
+        putExtra("task_title", taskTitle)
+    }
+
+    val pendingIntent = PendingIntent.getBroadcast(
+        context,
+        taskId,
+        intent,
+        PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    pendingIntent.let {
+        alarmManager.cancel(it)
+        it.cancel()
+    }
+
+    Toast.makeText(context, "已取消定时通知", Toast.LENGTH_SHORT).show()
 }
