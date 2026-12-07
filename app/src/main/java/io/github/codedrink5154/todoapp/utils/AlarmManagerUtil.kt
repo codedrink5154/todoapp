@@ -1,0 +1,36 @@
+package io.github.codedrink5154.todoapp.utils
+
+/* 创建定时通知任务 */
+fun createNotificationAlarm(context: Context, task: TaskEntity) {
+    val taskId = task.id
+    val taskTitle = task.title
+    val triggerTime = transformRemindTime(task.remind, task.deadline)
+    if (triggerTime != null) {
+        // 创建ALarmManager
+        val alarmManager = context.getSystemService(
+            Context.ALARM_SERVICE
+        ) as AlarmManager
+
+        // 创建一个Intent，以及要发送的数据
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            putExtra("task_id", taskId)
+            putExtra("task_title", taskTitle)
+        }
+
+        // 封装PendingIntent
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            taskId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        // 设置定时任务
+        alarmManager.setAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            triggerTime,
+            pendingIntent,
+        )
+        Toast.makeText(context, "已创建定时通知任务", Toast.LENGTH_LONG).show()
+    }
+}

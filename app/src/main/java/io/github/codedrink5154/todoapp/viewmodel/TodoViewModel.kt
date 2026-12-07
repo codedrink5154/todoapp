@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.AlarmReceiver
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import io.github.codedrink5154.todoapp.utils.createNotificationAlarm
 import io.github.codedrink5154.todoapp.utils.transformRemindTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -164,21 +165,25 @@ class TodoViewModel(
         openEditor()
     }
 
-    fun syncToList() {
+    // 将编辑器中的内容同步到列表中
+    fun syncToList(): TaskEntity? {
         val index = todoList.value.indexOfFirst { it.id == _id.value }
-        val draftTitle = _title.value.trim()
-        if (index < 0) return
-        val oldTitle = todoList.value[index].title
+        if (index < 0) return null
+        val draftTitle = _title.value.trim() // 取得新标题
+        val oldTitle = todoList.value[index].title // 备份旧标题
+        // 创建新任务对象
         val newTask = todoList.value[index].copy(
-            title = if (draftTitle.isBlank()) oldTitle else _title.value,
+            title = if (draftTitle.isBlank()) oldTitle else _title.value, // 如果新标题为空，就使用旧标题
             description = _description.value,
             category = _category.value,
             deadline = _deadline.value,
             remind = _remind.value,
         )
+        // 写入数据库
         viewModelScope.launch {
             repository.updateTask(newTask)
         }
+        return newTask
     }
 
     /* 编辑任务 */
@@ -188,47 +193,13 @@ class TodoViewModel(
 
     /* 关闭任务编辑器 */
     fun closeEditor(context: Context) {
-        syncToList()
-        todoList.value.firstOrNull { it.id == _id.value }?.let {
+        val newTask = syncToList()
+        // 使用作用域函数(let)简化语法
+        newTask?.let {
             createNotificationAlarm(context, it)
         }
         clearForm()
         _isEditing.value = false
-    }
-
-    /* 创建定时通知任务 */
-    fun createNotificationAlarm(context: Context, task: TaskEntity) {
-        val taskId = task.id
-        val taskTitle = task.title
-        val triggerTime = transformRemindTime(task.remind, task.deadline)
-        if (triggerTime != null) {
-            // 创建ALarmManager
-            val alarmManager = context.getSystemService(
-                Context.ALARM_SERVICE
-            ) as AlarmManager
-
-            // 创建一个Intent，以及要发送的数据
-            val intent = Intent(context, AlarmReceiver::class.java).apply {
-                putExtra("task_id", taskId)
-                putExtra("task_title", taskTitle)
-            }
-
-            // 封装PendingIntent
-            val pendingIntent = PendingIntent.getBroadcast(
-                context,
-                taskId,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
-            // 设置定时任务
-            alarmManager.setAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                triggerTime,
-                pendingIntent,
-            )
-            Toast.makeText(context, "已创建定时通知任务", Toast.LENGTH_LONG).show()
-        }
     }
 
     /* 移除某个任务 */
