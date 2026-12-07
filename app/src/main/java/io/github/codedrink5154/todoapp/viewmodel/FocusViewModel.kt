@@ -31,6 +31,13 @@ data class FocusTimerState(
 )
 
 class FocusViewModel : ViewModel() {
+
+    companion object {
+        const val DEFAULT_COUNTDOWN_MINUTES = 40
+        const val MIN_COUNTDOWN_MINUTES = 1
+        const val MAX_COUNTDOWN_MINUTES = 1440
+    }
+
     /* 目标时间，单位分钟 */
     private var _targetTime = MutableStateFlow<Int>(25)
     val targetTime: StateFlow<Int> = _targetTime.asStateFlow()
@@ -43,43 +50,33 @@ class FocusViewModel : ViewModel() {
     private var _countdownTimeEditing = MutableStateFlow(false)
     val countdownTimeEditing: StateFlow<Boolean> = _countdownTimeEditing.asStateFlow()
 
-    /* 开启倒计时编辑器 */
     fun openEditor() {
-        _countdownTimeEditing.update { true }
+        if (_focusTimerState.value.status != TimerStatus.STOP) return
+        if (_selectedMode.value != 1) return
+        _countdownTimeEditing.value = true
     }
 
-    /* 关闭倒计时编辑器 */
-    fun closeEditor() {
-        _countdownTimeEditing.update { false }
-    }
+    fun applyCountdownTime(minutes: Int) {
+        if (_focusTimerState.value.status != TimerStatus.STOP) return
+        if (_selectedMode.value != 1) return
+        if (minutes !in MIN_COUNTDOWN_MINUTES..MAX_COUNTDOWN_MINUTES) return
 
-    fun updateCountdownTime(value: String) {
-        _countdownTime.update { value.toIntSafely() ?: 0 }
-        setCountdownTime(value)
-    }
-
-    fun String.toIntSafely(): Int? {
-        if (this.trim().filter { it in '0'..'9' }.isBlank()) return null
-        return this.trim().filter { it in '0'..'9' }.toIntOrNull()
-    }
-
-    fun setCountdownTime(newCountdownTimeStr: String) {
-        if (newCountdownTimeStr.trim().isBlank()) return
-        // TODO: 这里非常容易崩溃!
-        val newCountdownTime: Int = newCountdownTimeStr.toIntSafely() ?: 40
-        // 防止错误状态
-        if (!_countdownTimeEditing.value) return
-        // 设置倒计时时间
-        _countdownTime.update { newCountdownTime }
-        // 设置目标时间
-        _targetTime.update { newCountdownTime }
-        // 更新剩余时间
+        val duration = minutes * 60_000L
+        _countdownTime.value = minutes
+        _targetTime.value = minutes
         _focusTimerState.update {
             it.copy(
-                remainingTime = _targetTime.value * 60 * 1000L,
-                totalDuration = _targetTime.value * 60 * 1000L,
+                remainingTime = duration,
+                totalDuration = duration,
+                status = TimerStatus.STOP,
+                isWorking = true,
             )
         }
+        _countdownTimeEditing.value = false
+    }
+
+    fun closeEditor() {
+        _countdownTimeEditing.value = false
     }
 
     /* 计时器状态 */

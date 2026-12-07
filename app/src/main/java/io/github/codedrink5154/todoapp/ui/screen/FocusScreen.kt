@@ -68,7 +68,7 @@ fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewMod
     val selectedMode by viewModel.selectedMode.collectAsStateWithLifecycle()
     val modes = viewModel.modes
     val targetTime by viewModel.targetTime.collectAsStateWithLifecycle()
-    val coutdownTime by viewModel.countdownTime.collectAsStateWithLifecycle()
+    val countdownTime by viewModel.countdownTime.collectAsStateWithLifecycle()
     val countdownTimeEditing by viewModel.countdownTimeEditing.collectAsStateWithLifecycle()
 
     /* 设置时分秒 */
@@ -87,8 +87,8 @@ fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewMod
 
     /* 是否显示倒计时编辑器 */
     if (countdownTimeEditing) CountdownTimeEditDialog(
-        value = coutdownTime,
-        onValueChange = { viewModel.updateCountdownTime(it) },
+        initialValue = countdownTime,
+        onConfirm = { viewModel.applyCountdownTime(it) },
         onDismissRequest = { viewModel.closeEditor() },
     )
 
@@ -207,7 +207,25 @@ fun LinearProgressIndicatorSample(viewModel: FocusViewModel = viewModel()) {
 
 /* 用于设置倒计时时间的对话框 */
 @Composable
-fun CountdownTimeEditDialog(value: Int, onValueChange: (String) -> Unit, onDismissRequest: () -> Unit) {
+fun CountdownTimeEditDialog(
+    initialValue: Int,
+    onConfirm: (Int) -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    var text by rememberSaveable { mutableStateOf(initialValue.toString()) }
+
+    val minutes = text.toIntOrNull()
+    val error = when {
+        text.isBlank() -> "请输入分钟数"
+        minutes == null -> "请输入有效数字"
+        minutes < FocusViewModel.MIN_COUNTDOWN_MINUTES ->
+            "不能少于 ${FocusViewModel.MIN_COUNTDOWN_MINUTES} 分钟"
+
+        minutes > FocusViewModel.MAX_COUNTDOWN_MINUTES ->
+            "不能超过 ${FocusViewModel.MAX_COUNTDOWN_MINUTES} 分钟"
+
+        else -> null
+    }
     Dialog(
         onDismissRequest = onDismissRequest
     ) {
@@ -233,19 +251,43 @@ fun CountdownTimeEditDialog(value: Int, onValueChange: (String) -> Unit, onDismi
                 )
                 Spacer(Modifier.height(12.dp))
                 TextField(
-                    value = if (value == 0) "" else value.toString(),
-                    onValueChange = { onValueChange(it) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    value = text,
+                    onValueChange = { input ->
+                        text = input.filter { it.isDigit() }
+                    },
+                    isError = error != null,
+                    supportingText = {
+                        if (error != null) {
+                            Text(error)
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                    ),
+                    singleLine = true,
                 )
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.End,
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(
-                        onClick = { onValueChange("40") },
+                        onClick = {
+                            text = FocusViewModel.DEFAULT_COUNTDOWN_MINUTES.toString()
+                        },
                     ) {
                         Text("重置为默认值")
+                    }
+
+                    Spacer(Modifier.weight(1f))
+
+                    TextButton(onClick = onDismissRequest) {
+                        Text("取消")
+                    }
+                    TextButton(
+                        onClick = { minutes?.let(onConfirm) },
+                        enabled = minutes != null && error == null,
+                    ) {
+                        Text("确定")
                     }
                 }
             }
