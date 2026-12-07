@@ -133,7 +133,7 @@ class FocusViewModel : ViewModel() {
                     }
                 }
 
-                delay(200.milliseconds)
+                delay(250.milliseconds)
             }
         }
     }
@@ -175,6 +175,7 @@ class FocusViewModel : ViewModel() {
             it.copy(
                 remainingTime = it.totalDuration,
                 status = TimerStatus.STOP,
+                isWorking = false,
             )
         }
 
