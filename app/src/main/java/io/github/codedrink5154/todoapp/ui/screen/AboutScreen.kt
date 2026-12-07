@@ -1,5 +1,7 @@
 package io.github.codedrink5154.todoapp.ui.screen
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +26,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import android.net.Uri
 import io.github.codedrink5154.todoapp.R
 import io.github.codedrink5154.todoapp.ui.components.ButtonField
+import android.content.Context
+import androidx.core.net.toUri
 
 @Composable
 fun AppIcon() {
@@ -43,6 +48,7 @@ fun AppIcon() {
 
 @Composable
 fun AboutScreen(innerPadding: PaddingValues) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -62,10 +68,32 @@ fun AboutScreen(innerPadding: PaddingValues) {
             color = MaterialTheme.colorScheme.secondary,
         )
         Spacer(Modifier.height(24.dp))
-        ButtonField("代码仓库") { }
+        ButtonField("代码仓库") {
+            openExternally(
+                context, uri = "https://github.com/codedrink5154/todoapp".toUri()
+            )
+        }
         Spacer(Modifier.height(8.dp))
-        ButtonField("问题反馈") { }
+        ButtonField("问题反馈") {
+            openExternally(
+                context, uri = "https://github.com/codedrink5154/todoapp/issues".toUri()
+            )
+        }
         Spacer(Modifier.height(8.dp))
-        ButtonField("开发者主页") { }
+        ButtonField("开发者主页") {
+            openExternally(
+                context, uri = "https://github.com/codedrink5154".toUri()
+            )
+        }
+    }
+}
+
+/** 系统打开 */
+fun openExternally(context: Context, uri: Uri) {
+    try {
+        val intent = Intent(Intent.ACTION_VIEW, uri)
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        println("没有找到可以打开该链接的应用")
     }
 }
