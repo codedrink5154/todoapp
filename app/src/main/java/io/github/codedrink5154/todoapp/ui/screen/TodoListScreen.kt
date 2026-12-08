@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -297,6 +298,7 @@ private fun MediumTodoRow(
             Row(
                 modifier = Modifier
                     .wrapContentHeight()
+                    .heightIn(min = 50.dp)
                     .fillMaxWidth()
                     .padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -407,6 +409,7 @@ private fun MediumTodoRow(
                 }
             }
             AnimatedVisibility(
+                /// TODO: 在这里做一个开关，根据用户的设置来确定是否显示
                 visible = !task.done && task.description.trim().isNotBlank(),
                 enter = expandVertically(
                     expandFrom = Alignment.Top,
