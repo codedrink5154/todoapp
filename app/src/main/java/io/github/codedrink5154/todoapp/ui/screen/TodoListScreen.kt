@@ -326,7 +326,8 @@ private fun MediumTodoRow(
                     Text(
                         text = task.title,
                         modifier = Modifier,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = if (task.done)
+                            FontWeight.Light else FontWeight.Medium,
                         style = MaterialTheme.typography.bodyLarge,
                         textDecoration = if (task.done) {
                             TextDecoration.LineThrough
@@ -345,7 +346,7 @@ private fun MediumTodoRow(
                     if (deadlineString.isNotBlank() || task.category != null) {
                         Spacer(Modifier.height(2.dp))
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             // 显示分类
