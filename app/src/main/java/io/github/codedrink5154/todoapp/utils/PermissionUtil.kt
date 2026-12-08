@@ -1,8 +1,11 @@
 package io.github.codedrink5154.todoapp.utils
 
 import android.Manifest.permission.POST_NOTIFICATIONS
+import android.app.AlarmManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -14,7 +17,7 @@ object NotificationPermission {
     fun hasPermission(context: Context): Boolean {
         return checkSelfPermission(
             context,
-            "POST_NOTIFICATIONS"
+            POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED
     }
 
@@ -34,5 +37,22 @@ object NotificationPermission {
         return {
             launcher.launch(POST_NOTIFICATIONS)
         }
+    }
+}
+
+object ExactAlarmPermission {
+    /* 检查权限 */
+    fun checkPermission(context: Context): Boolean {
+        // 创建ALarmManager
+        val alarmManager = context.getSystemService(
+            Context.ALARM_SERVICE
+        ) as AlarmManager
+        return alarmManager.canScheduleExactAlarms()
+    }
+
+    /* 跳转至权限设置页面 */
+    fun intentToSetting(context: Context) {
+        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+        context.startActivity(intent)
     }
 }
