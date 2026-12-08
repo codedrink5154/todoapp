@@ -10,6 +10,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
@@ -123,7 +126,7 @@ fun MainScreen(appViewModel: AppViewModel) {
         topBar = {
             when (currentTab) {
                 UserModify -> BackTopBar("修改资料")
-                About -> BackTopBar("关于AutoGTD")
+                About -> BackTopBar("关于")
                 else ->
                     TopAppBar(
                         title = {
@@ -195,16 +198,22 @@ fun BackTopBar(text: String) {
         title = {
             Text(
                 text = text,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.secondary,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
             )
         },
         navigationIcon = {
-            IconButton(onClick = { BackStack.goBack() }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "返回",
-                )
+            Box(
+                modifier = Modifier.width(26.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                IconButton(onClick = { BackStack.goBack() }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "返回",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         },
     )
