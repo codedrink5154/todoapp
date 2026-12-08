@@ -61,7 +61,10 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -79,6 +82,7 @@ import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import io.github.codedrink5154.todoapp.ui.components.SearchFiled
 import io.github.codedrink5154.todoapp.ui.components.SmallLabel
 import io.github.codedrink5154.todoapp.utils.combineUtcDateAndLocalTime
 import io.github.codedrink5154.todoapp.utils.instantToDateTime
@@ -121,6 +125,17 @@ fun TodoListScreen(
     /* 添加任务时只需要标题 */
     val draftTitle by todoViewModel.title.collectAsStateWithLifecycle()
 
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
+
+    /* 派生状态，不需要单独保存 */
+    // 只有当todoList或searchQuery更新时才更新
+    val filteredTodoList = remember(todoList, searchQuery) {
+        val query = searchQuery.trim()
+        todoList.filter {
+            query.isBlank() || (it.title + it.category).contains(query, ignoreCase = true)
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -140,10 +155,18 @@ fun TodoListScreen(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 Spacer(Modifier.width(4.dp))
+                // 搜索框
+                SearchFiled(
+                    searchQuery = searchQuery,
+                    isSearchExpanded = isSearchExpanded,
+                    updateSearchQuery = { searchQuery = it },
+                    updateIsSearchExpanded = { isSearchExpanded = it },
+                    animationDuration = 300,
+                )
             }
             Spacer(Modifier.height(10.dp))
 
-            if (todoList.isEmpty()) {
+            if (filteredTodoList.isEmpty()) {
                 EmptyTodoState(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -162,7 +185,7 @@ fun TodoListScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    items(items = todoList, key = { it.id }) { task ->
+                    items(items = filteredTodoList, key = { it.id }) { task ->
                         MediumTodoRow(
                             context = context,
                             task = task,
