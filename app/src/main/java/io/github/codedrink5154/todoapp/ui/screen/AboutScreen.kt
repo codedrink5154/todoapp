@@ -52,8 +52,8 @@ fun AboutScreen(innerPadding: PaddingValues) {
     Column(
         modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
     ) {
+        Spacer(Modifier.height(160.dp))
         AppIcon()
         Spacer(Modifier.height(10.dp))
         Text(
@@ -69,7 +69,7 @@ fun AboutScreen(innerPadding: PaddingValues) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "一款力求做到简洁优雅的待办应用",
+            text = "一款力求简洁优雅的待办应用",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.secondary,
         )
