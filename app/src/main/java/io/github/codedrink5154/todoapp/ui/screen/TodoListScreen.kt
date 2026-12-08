@@ -303,7 +303,7 @@ private fun MediumTodoRow(
                     Text(
                         text = task.title,
                         modifier = Modifier,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyLarge,
                         textDecoration = if (task.done) {
                             TextDecoration.LineThrough

@@ -30,8 +30,8 @@ fun SmallLabel(
         Text(
             text = title,
             fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp),
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 1.dp),
             style = TextStyle(
                 platformStyle = PlatformTextStyle(
                     includeFontPadding = false
