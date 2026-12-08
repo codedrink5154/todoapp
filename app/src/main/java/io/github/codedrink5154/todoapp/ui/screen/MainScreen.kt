@@ -4,6 +4,7 @@ import android.Manifest
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -145,14 +146,23 @@ fun MainScreen(appViewModel: AppViewModel) {
             }
         },
     ) { innerPadding ->
+        val animationDuration = 260
         NavDisplay(
             backStack = BackStack.stack,
             onBack = { BackStack.goBack() },
             transitionSpec = {
-                fadeIn(animationSpec = snap()) togetherWith fadeOut(animationSpec = snap())
+                fadeIn(animationSpec = tween(animationDuration)) togetherWith fadeOut(
+                    animationSpec = tween(
+                        animationDuration
+                    )
+                )
             },
             popTransitionSpec = {
-                fadeIn(animationSpec = snap()) togetherWith fadeOut(animationSpec = snap())
+                fadeIn(animationSpec = tween(animationDuration)) togetherWith fadeOut(
+                    animationSpec = tween(
+                        animationDuration
+                    )
+                )
             },
             entryProvider = entryProvider {
                 entry<Auth> {
