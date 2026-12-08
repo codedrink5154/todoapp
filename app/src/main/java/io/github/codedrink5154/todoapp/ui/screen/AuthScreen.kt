@@ -6,6 +6,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,9 +18,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.MainActivity
@@ -139,6 +142,10 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
                         placeholder = { Text("输入用户名") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            hintLocales = LocaleList("en-US"),
+                            keyboardType = KeyboardType.Email
+                        )
                     )
                     // 输入密码
                     OutlinedTextField(
@@ -149,6 +156,10 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation('*'),
                         modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            hintLocales = LocaleList("en-US"),
+                            keyboardType = KeyboardType.Ascii
+                        )
                     )
 
                     if (!isRegister) {
@@ -192,6 +203,10 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation('*'),
                             modifier = Modifier.fillMaxWidth(),
+                            keyboardOptions = KeyboardOptions(
+                                hintLocales = LocaleList("en-US"),
+                                keyboardType = KeyboardType.Ascii
+                            )
                         )
                         if (repeatPassword.isNotBlank() && password != repeatPassword) {
                             Text(
