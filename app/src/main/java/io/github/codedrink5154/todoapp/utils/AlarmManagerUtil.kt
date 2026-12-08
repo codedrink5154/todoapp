@@ -51,7 +51,7 @@ fun createNotificationAlarm(context: Context, task: TaskEntity) {
         )
 
         // 设置定时任务
-        alarmManager.setAndAllowWhileIdle(
+        alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             triggerTime,
             pendingIntent,
