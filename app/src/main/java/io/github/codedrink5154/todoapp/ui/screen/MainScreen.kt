@@ -40,7 +40,7 @@ import io.github.codedrink5154.todoapp.navigation.Focus
 import io.github.codedrink5154.todoapp.navigation.TodoList
 import io.github.codedrink5154.todoapp.navigation.UserModify
 import io.github.codedrink5154.todoapp.navigation.UserPage
-import io.github.codedrink5154.todoapp.notification.NotificationPermission
+import io.github.codedrink5154.todoapp.utils.NotificationPermission
 import io.github.codedrink5154.todoapp.viewmodel.AppViewModel
 import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 

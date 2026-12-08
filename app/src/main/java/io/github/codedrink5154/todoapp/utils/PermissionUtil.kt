@@ -1,4 +1,4 @@
-package io.github.codedrink5154.todoapp.notification
+package io.github.codedrink5154.todoapp.utils
 
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.content.Context
