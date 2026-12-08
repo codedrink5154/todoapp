@@ -1,6 +1,11 @@
 package io.github.codedrink5154.todoapp.ui.screen
 
 import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +28,8 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +50,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -283,116 +291,139 @@ private fun MediumTodoRow(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Row(
-            modifier = Modifier
-                .height(50.dp)
-                .fillMaxWidth()
-                .padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+        Column(
+            horizontalAlignment = Alignment.Start,
         ) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .wrapContentHeight()
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                IconToggleButton(
-                    checked = task.done,
-                    onCheckedChange = { onToggle() },
-                    modifier = Modifier.size(28.dp),
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Start,
                 ) {
-                    Icon(
-                        imageVector = if (task.done) {
-                            Icons.Outlined.CheckCircle
-                        } else {
-                            Icons.Outlined.RadioButtonUnchecked
-                        },
-                        contentDescription = if (task.done) "标记为未完成" else "标记为完成",
-                        tint = if (task.done) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.secondary
-                        },
-                        modifier = Modifier.size(23.dp),
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                Column(
-                    modifier = Modifier.fillMaxHeight(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.Start,
-                ) {
-                    // 任务标题
-                    Text(
-                        text = task.title,
-                        modifier = Modifier,
-                        fontWeight = if (task.done)
-                            FontWeight.Light else FontWeight.Medium,
-                        style = MaterialTheme.typography.bodyLarge,
-                        textDecoration = if (task.done) {
-                            TextDecoration.LineThrough
-                        } else {
-                            TextDecoration.None
-                        },
-                        color = if (task.done) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    IconToggleButton(
+                        checked = task.done,
+                        onCheckedChange = { onToggle() },
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (task.done) {
+                                Icons.Outlined.CheckCircle
+                            } else {
+                                Icons.Outlined.RadioButtonUnchecked
+                            },
+                            contentDescription = if (task.done) "标记为未完成" else "标记为完成",
+                            tint = if (task.done) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.secondary
+                            },
+                            modifier = Modifier.size(23.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Column(
+                        modifier = Modifier.fillMaxHeight(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.Start,
+                    ) {
+                        // 任务标题
+                        Text(
+                            text = task.title,
+                            modifier = Modifier,
+                            fontWeight = if (task.done)
+                                FontWeight.Light else FontWeight.Medium,
+                            style = MaterialTheme.typography.bodyLarge,
+                            textDecoration = if (task.done) {
+                                TextDecoration.LineThrough
+                            } else {
+                                TextDecoration.None
+                            },
+                            color = if (task.done) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
 
-                    if (deadlineString.isNotBlank() || task.category != null) {
-                        Spacer(Modifier.height(2.dp))
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            // 显示分类
-                            if (!task.category.isNullOrBlank())
-                                SmallLabel(
-                                    title = "#".plus(task.category),
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                )
+                        if (deadlineString.isNotBlank() || task.category != null) {
+                            Spacer(Modifier.height(2.dp))
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                // 显示分类
+                                if (!task.category.isNullOrBlank())
+                                    SmallLabel(
+                                        title = "#".plus(task.category),
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    )
 
-                            // 显示截止时间
-                            if (deadlineString.isNotBlank())
-                                SmallLabel(
-                                    title = deadlineString,
-                                    contentColor = timeColor,
-                                    containerColor = timeContainerColor,
-                                )
+                                // 显示截止时间
+                                if (deadlineString.isNotBlank())
+                                    SmallLabel(
+                                        title = deadlineString,
+                                        contentColor = timeColor,
+                                        containerColor = timeContainerColor,
+                                    )
+                            }
                         }
                     }
                 }
-            }
-            Row(
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(end = 8.dp),
-            ) {
-                if (!task.done && task.remind != null) {
-                    Icon(
-                        imageVector = Icons.Default.Alarm,
-                        contentDescription = "表示该任务会在未来提醒",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(Modifier.width(4.dp))
-                IconButton(
-                    onClick = { viewModel.removeTask(context, task.id) },
-                    modifier = Modifier.size(28.dp),
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(end = 8.dp),
                 ) {
-                    Icon(
-                        Icons.Outlined.Delete,
-                        "删除任务",
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(23.dp),
-                    )
+                    if (!task.done && task.remind != null) {
+                        Icon(
+                            imageVector = Icons.Default.Alarm,
+                            contentDescription = "表示该任务会在未来提醒",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    IconButton(
+                        onClick = { viewModel.removeTask(context, task.id) },
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Delete,
+                            "删除任务",
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(23.dp),
+                        )
+                    }
                 }
+            }
+            AnimatedVisibility(
+                visible = !task.done && task.description.trim().isNotBlank(),
+                enter = expandVertically(
+                    expandFrom = Alignment.Top,
+                ) + fadeIn(),
+                exit = shrinkVertically(
+                    shrinkTowards = Alignment.Top,
+                ) + fadeOut()
+            ) {
+                HorizontalDivider(Modifier.fillMaxWidth())
+                Text(
+                    text = task.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 4,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -514,7 +545,7 @@ fun EditTaskSheet(
 fun EditTextRow(
     label: String,
     value: String,
-    singleLine: Boolean,
+    maxLines: Int,
     onChange: (String) -> Unit,
 ) {
     Column {
@@ -529,7 +560,7 @@ fun EditTextRow(
             onValueChange = { value -> onChange(value) },
             modifier = Modifier
                 .fillMaxWidth(),
-            singleLine = singleLine,
+            maxLines = maxLines,
             shape = RoundedCornerShape(20.dp),
             // 定制化颜色
             colors = TextFieldDefaults.colors(
@@ -607,9 +638,9 @@ fun ShowTaskOverview(viewModel: TodoViewModel) {
                 bottom = 12.dp,
             )
     ) {
-        EditTextRow("标题", title, true, viewModel::updateTitle)
-        EditTextRow("描述", description, false, viewModel::updateDescription)
-        EditTextRow("分类", category ?: "", true, viewModel::updateCategory)
+        EditTextRow("标题", title, 1, viewModel::updateTitle)
+        EditTextRow("描述", description, 4, viewModel::updateDescription)
+        EditTextRow("分类", category ?: "", 1, viewModel::updateCategory)
         EditTimeRow("截止时间", deadline) { viewModel.switchPage(Page.DATE) }
         EditTimeRow("提醒时间", remind) { viewModel.switchPage(Page.REMIND_SET) }
         Spacer(Modifier.height(20.dp))
