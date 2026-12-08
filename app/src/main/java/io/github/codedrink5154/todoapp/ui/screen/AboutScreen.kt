@@ -55,7 +55,7 @@ fun AboutScreen(innerPadding: PaddingValues) {
         verticalArrangement = Arrangement.Center,
     ) {
         AppIcon()
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
             text = "AutoGTD",
             style = MaterialTheme.typography.headlineLarge,
@@ -65,6 +65,12 @@ fun AboutScreen(innerPadding: PaddingValues) {
         Text(
             text = "版本 0.1.0",
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = "一款力求做到简洁优雅的待办应用",
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.secondary,
         )
         Spacer(Modifier.height(24.dp))

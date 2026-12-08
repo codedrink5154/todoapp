@@ -57,7 +57,7 @@ fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: Stri
         )
         Spacer(Modifier.height(12.dp))
         ButtonField(
-            title = "关于此App",
+            title = "关于AutoGTD",
             onClick = { BackStack.push(About) }
         )
         ButtonField(

@@ -123,7 +123,7 @@ fun MainScreen(appViewModel: AppViewModel) {
         topBar = {
             when (currentTab) {
                 UserModify -> BackTopBar("修改资料")
-                About -> BackTopBar("关于此App")
+                About -> BackTopBar("关于AutoGTD")
                 else ->
                     TopAppBar(
                         title = {
