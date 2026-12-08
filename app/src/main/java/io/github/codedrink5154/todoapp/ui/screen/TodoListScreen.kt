@@ -599,6 +599,8 @@ fun ShowDatePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel = vi
     val instant = if (timeMillis != null) Instant.ofEpochMilli(timeMillis) else Instant.now()
     val localTime = instant.atZone(ZoneId.systemDefault())
         .toLocalTime()
+        .withHour(23)
+        .withMinute(59)
         .withSecond(0)
         .withNano(0)
     val datePickerState = rememberDatePickerState(
