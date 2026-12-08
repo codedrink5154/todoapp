@@ -79,6 +79,7 @@ import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import io.github.codedrink5154.todoapp.ui.components.SmallLabel
 import io.github.codedrink5154.todoapp.utils.combineUtcDateAndLocalTime
 import io.github.codedrink5154.todoapp.utils.instantToDateTime
 import io.github.codedrink5154.todoapp.utils.longToInstant
@@ -127,13 +128,19 @@ fun TodoListScreen(
             .padding(innerPadding),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = "待办事项",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "待办事项",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+            }
             Spacer(Modifier.height(10.dp))
 
             if (todoList.isEmpty()) {
@@ -241,9 +248,12 @@ private fun MediumTodoRow(
     val timeColor = if (task.deadline != null && !task.done) {
         val deadlineDate = Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toLocalDate()
         val nowDate = LocalDate.now()
-        if (deadlineDate.year == nowDate.year && deadlineDate.dayOfYear - nowDate.dayOfYear <= 3) MaterialTheme.colorScheme.error
+        if (deadlineDate.year == nowDate.year && deadlineDate.dayOfYear - nowDate.dayOfYear <= 3) MaterialTheme.colorScheme.onErrorContainer
         else MaterialTheme.colorScheme.secondary
     } else MaterialTheme.colorScheme.secondary
+
+    val timeContainerColor =
+        if (timeColor == MaterialTheme.colorScheme.onErrorContainer) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
 
     Surface(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
@@ -293,6 +303,7 @@ private fun MediumTodoRow(
                     Text(
                         text = task.title,
                         modifier = Modifier,
+                        fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.bodyLarge,
                         textDecoration = if (task.done) {
                             TextDecoration.LineThrough
@@ -308,14 +319,28 @@ private fun MediumTodoRow(
                         overflow = TextOverflow.Ellipsis,
                     )
 
-                    if (deadlineString.isNotBlank()) {
+                    if (deadlineString.isNotBlank() || task.category != null) {
                         Spacer(Modifier.height(2.dp))
-                        // 显示截止时间
-                        Text(
-                            text = deadlineString,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = timeColor,
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // 显示分类
+                            if (!task.category.isNullOrBlank())
+                                SmallLabel(
+                                    title = "#".plus(task.category),
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                )
+
+                            // 显示截止时间
+                            if (deadlineString.isNotBlank())
+                                SmallLabel(
+                                    title = deadlineString,
+                                    contentColor = timeColor,
+                                    containerColor = timeContainerColor,
+                                )
+                        }
                     }
                 }
             }
