@@ -25,7 +25,7 @@ fun syncAlarmWithTask(context: Context, task: TaskEntity) {
 }
 
 /* 创建定时通知任务 */
-@SuppressLint("ServiceCast")
+@SuppressLint("ServiceCast", "ScheduleExactAlarm")
 fun createNotificationAlarm(context: Context, task: TaskEntity) {
     val taskId = task.id
     val taskTitle = task.title
