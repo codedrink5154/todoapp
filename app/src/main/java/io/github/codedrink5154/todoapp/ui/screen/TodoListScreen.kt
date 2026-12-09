@@ -2,6 +2,7 @@ package io.github.codedrink5154.todoapp.ui.screen
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -198,6 +199,11 @@ fun TodoListScreen(
                     items(items = filteredTodoList, key = { it.id }) { task ->
                         MediumTodoRow(
                             context = context,
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = spring(),
+                                fadeOutSpec = spring(),
+                                placementSpec = spring(),
+                            ),
                             task = task,
                             onToggle = { todoViewModel.toggleDone(context, task.id) },
                             onClick = { todoViewModel.editTask(task.id) },
@@ -268,6 +274,7 @@ private fun EmptyTodoState(modifier: Modifier = Modifier) {
 private fun MediumTodoRow(
     context: Context,
     task: TaskEntity,
+    modifier: Modifier,
     onToggle: () -> Unit,
     onClick: () -> Unit,
     viewModel: TodoViewModel = viewModel()
@@ -289,7 +296,7 @@ private fun MediumTodoRow(
         if (timeColor == MaterialTheme.colorScheme.onErrorContainer) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
 
     Surface(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        modifier = modifier.fillMaxWidth().clickable { onClick() },
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
@@ -433,10 +440,12 @@ private fun MediumTodoRow(
                 visible = !task.done && task.description.trim().isNotBlank(),
                 enter = expandVertically(
                     expandFrom = Alignment.Top,
-                ) + fadeIn(),
+                    animationSpec = spring(),
+                ) + fadeIn(spring()),
                 exit = shrinkVertically(
                     shrinkTowards = Alignment.Top,
-                ) + fadeOut()
+                    animationSpec = spring(),
+                ) + fadeOut(spring())
             ) {
                 HorizontalDivider(Modifier.fillMaxWidth().padding(horizontal = 2.dp))
                 Text(
