@@ -25,7 +25,9 @@ android {
         release {
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // 不要加 packageScope：AGP 9 的局部 R8 优化存在类合并/重打包 bug，
+                // 会让 Kotlin 多文件类跨包继承包私有父类，导致 release 启动即 IllegalAccessError。
+                // 这里保持全量 R8 优化。
             }
         }
     }
