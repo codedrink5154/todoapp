@@ -32,6 +32,7 @@ import io.github.codedrink5154.todoapp.navigation.About
 import io.github.codedrink5154.todoapp.navigation.BackStack
 import io.github.codedrink5154.todoapp.navigation.UserModify
 import io.github.codedrink5154.todoapp.navigation.Auth
+import io.github.codedrink5154.todoapp.navigation.Setting
 import io.github.codedrink5154.todoapp.ui.components.ButtonField
 
 
@@ -62,7 +63,7 @@ fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: Stri
         )
         ButtonField(
             title = "设置",
-            onClick = { }
+            onClick = { BackStack.push(Setting) }
         )
     }
 }

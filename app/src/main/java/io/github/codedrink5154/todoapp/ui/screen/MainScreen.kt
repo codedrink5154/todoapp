@@ -2,7 +2,9 @@ package io.github.codedrink5154.todoapp.ui.screen
 
 import android.Manifest
 import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,6 +47,7 @@ import io.github.codedrink5154.todoapp.navigation.Auth
 import io.github.codedrink5154.todoapp.navigation.BackStack
 import io.github.codedrink5154.todoapp.navigation.BottomNavBar
 import io.github.codedrink5154.todoapp.navigation.Focus
+import io.github.codedrink5154.todoapp.navigation.Setting
 import io.github.codedrink5154.todoapp.navigation.TodoList
 import io.github.codedrink5154.todoapp.navigation.UserModify
 import io.github.codedrink5154.todoapp.navigation.UserPage
@@ -127,6 +130,7 @@ fun MainScreen(appViewModel: AppViewModel) {
             when (currentTab) {
                 UserModify -> BackTopBar("修改资料")
                 About -> BackTopBar("关于")
+                Setting -> BackTopBar("设置")
                 else ->
                     TopAppBar(
                         title = {
@@ -140,8 +144,13 @@ fun MainScreen(appViewModel: AppViewModel) {
             }
         },
         bottomBar = {
-            if (currentTab != null && currentTab != Auth && BackStack.getLength() <= 1) {
-                BottomNavBar(currentTab)
+            AnimatedVisibility(
+                visible = currentTab != null && currentTab != Auth && BackStack.getLength() <= 1,
+                enter = fadeIn(spring()),
+                exit = fadeOut(spring()),
+            ) {
+                if (currentTab != null)
+                    BottomNavBar(currentTab)
             }
         },
     ) { innerPadding ->
@@ -194,6 +203,9 @@ fun MainScreen(appViewModel: AppViewModel) {
                 }
                 entry<About> {
                     AboutScreen(innerPadding)
+                }
+                entry<Setting> {
+                    SettingScreen(innerPadding)
                 }
             },
         )
