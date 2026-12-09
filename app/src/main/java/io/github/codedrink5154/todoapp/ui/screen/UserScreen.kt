@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -45,11 +45,13 @@ fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: Stri
         ButtonField(
             icon = Icons.Default.Edit,
             title = "修改资料",
+            fontColor = MaterialTheme.colorScheme.onSurface,
             onClick = { BackStack.push(UserModify) }
         )
         ButtonField(
-            icon = Icons.Default.Logout,
+            icon = Icons.AutoMirrored.Outlined.Logout,
             title = "退出登录",
+            fontColor = MaterialTheme.colorScheme.onSurface,
             onClick = {
                 onLogout()
                 BackStack.switchTab(Auth)
@@ -58,12 +60,14 @@ fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: Stri
         Spacer(Modifier.height(12.dp))
         ButtonField(
             icon = Icons.Outlined.Info,
-            title = "关于AutoGTD",
+            title = "关于",
+            fontColor = MaterialTheme.colorScheme.onSurface,
             onClick = { BackStack.push(About) }
         )
         ButtonField(
             icon = Icons.Outlined.Settings,
             title = "设置",
+            fontColor = MaterialTheme.colorScheme.onSurface,
             onClick = { BackStack.push(Setting) }
         )
     }

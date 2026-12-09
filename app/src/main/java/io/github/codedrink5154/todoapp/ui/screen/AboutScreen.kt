@@ -71,19 +71,19 @@ fun AboutScreen(innerPadding: PaddingValues) {
             color = MaterialTheme.colorScheme.secondary,
         )
         Spacer(Modifier.height(24.dp))
-        ButtonField(Icons.Outlined.Book, "代码仓库") {
+        ButtonField(Icons.Outlined.Book, "代码仓库", MaterialTheme.colorScheme.secondary) {
             openExternally(
                 context, uri = "https://github.com/codedrink5154/todoapp".toUri()
             )
         }
         Spacer(Modifier.height(8.dp))
-        ButtonField(Icons.Outlined.BugReport, "问题反馈") {
+        ButtonField(Icons.Outlined.BugReport, "问题反馈", MaterialTheme.colorScheme.secondary) {
             openExternally(
                 context, uri = "https://github.com/codedrink5154/todoapp/issues".toUri()
             )
         }
         Spacer(Modifier.height(8.dp))
-        ButtonField(Icons.Outlined.Person, "开发者主页") {
+        ButtonField(Icons.Outlined.Person, "开发者主页", MaterialTheme.colorScheme.secondary) {
             openExternally(
                 context, uri = "https://github.com/codedrink5154".toUri()
             )

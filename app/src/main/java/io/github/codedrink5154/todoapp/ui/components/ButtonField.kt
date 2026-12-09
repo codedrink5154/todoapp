@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 fun ButtonField(
     icon: ImageVector,
     title: String,
+    fontColor: Color,
     onClick: () -> Unit,
 ) {
     Card(
@@ -47,7 +49,7 @@ fun ButtonField(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.secondary,
+                color = fontColor,
             )
         }
     }
