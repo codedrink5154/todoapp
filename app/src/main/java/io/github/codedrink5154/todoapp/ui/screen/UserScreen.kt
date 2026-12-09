@@ -75,6 +75,13 @@ fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: Stri
 
 @Composable
 fun UserInfoCard(userName: String) {
+    val quotes = listOf(
+        "今天又是自律的一天！",
+        "今日事，今日毕！",
+        "你的任务完成了吗？",
+        "千金难买寸光阴"
+    )
+
     OutlinedCard(
         modifier = Modifier.wrapContentSize().fillMaxWidth(),
     ) {
@@ -91,7 +98,7 @@ fun UserInfoCard(userName: String) {
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = "今天又是自律的一天！",
+                text = quotes.random(),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.secondary,
             )
