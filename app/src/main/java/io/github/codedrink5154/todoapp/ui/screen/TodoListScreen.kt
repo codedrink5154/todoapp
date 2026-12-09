@@ -104,6 +104,7 @@ import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -672,18 +673,22 @@ fun ShowTaskOverview(viewModel: TodoViewModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShowDatePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel = viewModel()) {
-    val timeMillis = viewModel.deadline.collectAsStateWithLifecycle().value
-    val instant = if (timeMillis != null) Instant.ofEpochMilli(timeMillis) else Instant.now()
-    val localTime = instant.atZone(ZoneId.systemDefault())
-        .toLocalTime()
-        .withHour(23)
-        .withMinute(59)
-        .withSecond(0)
-        .withNano(0)
+    val deadlineMillis = viewModel.deadline.collectAsStateWithLifecycle().value
+    val deadlineInstant: Instant
+    val deadlineLocalTime: LocalTime
+    if (deadlineMillis != null) {
+        deadlineInstant = Instant.ofEpochMilli(deadlineMillis)
+        deadlineLocalTime = deadlineInstant.atZone(ZoneId.systemDefault()).toLocalTime().withSecond(0).withNano(0)
+    } else {
+        deadlineInstant = Instant.now()
+        deadlineLocalTime =
+            deadlineInstant.atZone(ZoneId.systemDefault()).toLocalTime().withHour(23).withMinute(59).withSecond(0)
+                .withNano(0)
+    }
     val datePickerState = rememberDatePickerState(
-        initialSelectedDate = instant.atZone(ZoneId.systemDefault()).toLocalDate()
+        initialSelectedDate = deadlineInstant.atZone(ZoneId.systemDefault()).toLocalDate()
     )
-    val timeStr: String = localTime.format(DateTimeFormatter.ofPattern("HH:mm"))
+    val timeStr: String = deadlineLocalTime.format(DateTimeFormatter.ofPattern("HH:mm"))
 
     Column(
         modifier = Modifier
@@ -722,7 +727,7 @@ fun ShowDatePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel = vi
                 .fillMaxWidth()
                 .clickable {
                     onValueChange(
-                        combineUtcDateAndLocalTime(datePickerState.selectedDateMillis, localTime)
+                        combineUtcDateAndLocalTime(datePickerState.selectedDateMillis, deadlineLocalTime)
                     )
                     viewModel.switchPage(Page.TIME)
                 },
@@ -772,7 +777,7 @@ fun ShowDatePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel = vi
             }
             TextButton(onClick = {
                 onValueChange(
-                    combineUtcDateAndLocalTime(datePickerState.selectedDateMillis, localTime)
+                    combineUtcDateAndLocalTime(datePickerState.selectedDateMillis, deadlineLocalTime)
                 )
                 viewModel.switchPage(Page.OVERVIEW)
             }) {
