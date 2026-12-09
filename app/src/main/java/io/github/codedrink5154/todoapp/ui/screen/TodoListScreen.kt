@@ -281,11 +281,11 @@ private fun MediumTodoRow(
         val deadlineDate = Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toLocalDate()
         val nowDate = LocalDate.now()
         if (deadlineDate.year == nowDate.year && deadlineDate.dayOfYear - nowDate.dayOfYear <= 3) MaterialTheme.colorScheme.onErrorContainer
-        else MaterialTheme.colorScheme.secondary
-    } else MaterialTheme.colorScheme.secondary
+        else MaterialTheme.colorScheme.onTertiaryContainer
+    } else MaterialTheme.colorScheme.onTertiaryContainer
 
     val timeContainerColor =
-        if (timeColor == MaterialTheme.colorScheme.onErrorContainer) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+        if (timeColor == MaterialTheme.colorScheme.onErrorContainer) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
 
     Surface(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
@@ -377,6 +377,25 @@ private fun MediumTodoRow(
                                         contentColor = timeColor,
                                         containerColor = timeContainerColor,
                                     )
+
+                                // 显示提醒时间
+                                if (deadlineString.isNotBlank() && task.remind != null) {
+                                    val text = when {
+                                        task.remind == 0
+                                            -> "截止时提醒"
+
+                                        task.remind % 60 == 0
+                                            -> (task.remind / 60).toString().plus("h")
+
+                                        else -> task.remind.toString().plus("m")
+                                    }
+
+                                    SmallLabel(
+                                        title = text,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    )
+                                }
                             }
                         }
                     }
@@ -418,13 +437,13 @@ private fun MediumTodoRow(
                     shrinkTowards = Alignment.Top,
                 ) + fadeOut()
             ) {
-                HorizontalDivider(Modifier.fillMaxWidth())
+                HorizontalDivider(Modifier.fillMaxWidth().padding(horizontal = 2.dp))
                 Text(
                     text = task.description,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 4,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 19.dp, vertical = 10.dp),
                     overflow = TextOverflow.Ellipsis,
                 )
             }
