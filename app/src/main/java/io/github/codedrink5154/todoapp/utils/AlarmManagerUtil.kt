@@ -5,7 +5,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import io.github.codedrink5154.todoapp.AlarmReceiver
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 
@@ -56,7 +55,6 @@ fun createNotificationAlarm(context: Context, task: TaskEntity) {
             triggerTime,
             pendingIntent,
         )
-        Toast.makeText(context, "已创建定时通知", Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -85,6 +83,5 @@ fun cancelNotificationAlarm(context: Context, task: TaskEntity) {
     pendingIntent?.let {
         alarmManager.cancel(it)
         it.cancel()
-        Toast.makeText(context, "已取消定时通知", Toast.LENGTH_SHORT).show()
     }
 }

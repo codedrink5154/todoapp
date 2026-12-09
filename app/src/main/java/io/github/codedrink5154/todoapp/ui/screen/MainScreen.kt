@@ -2,7 +2,6 @@ package io.github.codedrink5154.todoapp.ui.screen
 
 import android.Manifest
 import android.util.Log
-import android.widget.Toast
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
