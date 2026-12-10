@@ -105,6 +105,9 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
                 modifier =
                     Modifier.fillMaxWidth()
                         .padding(horizontal = 8.dp, vertical = 16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                )
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
