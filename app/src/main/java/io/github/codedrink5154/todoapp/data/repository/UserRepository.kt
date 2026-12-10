@@ -7,7 +7,7 @@ class UserRepository(
     private val userDao: UserDao
 ) {
 
-    /* 根据name查询用户 */
+    /* 根据账户名查询用户 */
     suspend fun getUserByName(name: String): UserEntity? {
         return userDao.getUserByName(name)
     }
@@ -17,7 +17,7 @@ class UserRepository(
         return userDao.getUserById(id)
     }
 
-    /* 修改用户名, 保持id不变 */
+    /* 修改昵称, 保持id和账户名称不变 */
     suspend fun updateUsername(userEntity: UserEntity) {
         return userDao.update(userEntity)
     }
@@ -29,20 +29,20 @@ class UserRepository(
 
     /* 登录 */
     suspend fun login(
-        username: String,
+        accountName: String,
         password: String
     ): UserEntity? {
-        return userDao.login(username, password)
+        return userDao.login(accountName, password)
     }
 
     /* 注册 */
     suspend fun register(
-        username: String,
+        accountName: String,
         password: String
     ): Boolean {
 
-        // 1. 检查用户名是否存在
-        val existingUser = userDao.getUserByName(username)
+        // 1. 检查是否存在同名用户
+        val existingUser = userDao.getUserByName(accountName)
 
         if (existingUser != null) {
             return false
@@ -50,7 +50,8 @@ class UserRepository(
 
         // 2. 创建用户
         val user = UserEntity(
-            username = username,
+            accountName = accountName,
+            username = "新用户", // 暂时先用这个默认名称吧。。。
             password = password
         )
 

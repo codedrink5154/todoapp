@@ -7,14 +7,16 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "users", // 设置表名为"users"
     indices = [
-        Index(value = ["username"], unique = true) // 不允许用户重名
+        Index(value = ["accountName"], unique = true)
     ]
 )
 data class UserEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
 
-    val username: String,
+    val accountName: String, // 不允许重复，必须为英文
+
+    val username: String, // 可以重复，UTF-8
 
     val password: String,
 )

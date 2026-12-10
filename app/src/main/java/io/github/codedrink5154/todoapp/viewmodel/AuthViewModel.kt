@@ -62,12 +62,12 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
     }
 
     // 注册新的用户
-    fun registerNewAccount(name: String, password: String) {
+    fun registerNewAccount(accountName: String, password: String) {
         viewModelScope.launch {
             _isLoading.value = true
             _registerSuccess.value = null
             try {
-                val success = repository.register(name, password)
+                val success = repository.register(accountName.trim(), password)
                 _registerSuccess.value = success
             } catch (e: CancellationException) {
                 _registerSuccess.value = false
@@ -78,12 +78,12 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
     }
 
     // 登录
-    fun tryLogin(name: String, password: String) {
+    fun tryLogin(accountName: String, password: String) {
         viewModelScope.launch {
             _isLoading.value = true
             _loginSuccess.value = null
             try {
-                var user = repository.login(name, password)
+                var user = repository.login(accountName.trim(), password)
                 // 登录成功-> UserEntity
                 // 登录失败-> null
                 _loginSuccess.value = user != null

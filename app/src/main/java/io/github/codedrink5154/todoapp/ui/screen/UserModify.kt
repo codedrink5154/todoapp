@@ -51,7 +51,7 @@ fun UserModify(
     when (val field = editing) {
         null -> Unit
         EditableField.NAME -> UserInfoEditDialog(
-            title = "修改用户名",
+            title = "修改昵称",
             initialValue = userName,
             onDismiss = { editing = null },
             onConfirm = { newName, onResult ->
@@ -78,7 +78,7 @@ fun UserModify(
     ) {
         item {
             EditRow(
-                title = "用户名",
+                title = "昵称",
                 icon = Icons.Outlined.Person2,
                 content = userName,
                 onClick = { editing = EditableField.NAME })
@@ -101,7 +101,7 @@ fun UserInfoEditDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, (Boolean) -> Unit) -> Unit,
     maskInput: Boolean = false,
-    errorMessage: String = "用户名已被占用",
+    errorMessage: String = "保存失败",
 ) {
     var text by rememberSaveable(initialValue) { mutableStateOf(initialValue) }
     var isError by rememberSaveable { mutableStateOf(false) }

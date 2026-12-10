@@ -66,7 +66,7 @@ class AppViewModel(
         }
     }
 
-    /* 更新当前用户的用户名 */
+    /* 更新当前用户的昵称 */
     fun updateName(
         newName: String,
         onResult: (Boolean) -> Unit
@@ -86,13 +86,6 @@ class AppViewModel(
             }
 
             try {
-                val existing = repository.getUserByName(normalizedName)
-
-                if (existing != null && existing.id != current.id) {
-                    onResult(false)
-                    return@launch
-                }
-
                 val updated = current.copy(username = normalizedName)
 
                 repository.updateUsername(updated)

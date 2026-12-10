@@ -72,7 +72,7 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
             BackStack.switchTab(TodoList)
             Toast.makeText(context, "登录成功", Toast.LENGTH_SHORT).show()
         } else if (loginSuccess == false) {
-            Toast.makeText(context, "用户名或密码错误,也有可能是用户不存在", Toast.LENGTH_SHORT)
+            Toast.makeText(context, "账户名称或密码错误", Toast.LENGTH_SHORT)
                 .show()
             viewModel.updatePassword("")
         }
@@ -134,11 +134,11 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
                         )
                     }
 
-                    // 输入用户名
+                    // 输入账户名称
                     OutlinedTextField(
                         value = userName,
                         onValueChange = { viewModel.updateName(it) },
-                        label = { Text("用户名") },
+                        label = { Text("账户") },
                         placeholder = { Text("输入用户名") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),

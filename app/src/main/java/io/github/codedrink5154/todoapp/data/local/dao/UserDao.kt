@@ -11,8 +11,8 @@ import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 @Dao
 interface UserDao {
     /* 根据名称查找用户 */
-    @Query("SELECT * FROM users WHERE username = :username ")
-    suspend fun getUserByName(username: String): UserEntity?
+    @Query("SELECT * FROM users WHERE accountName = :accountName ")
+    suspend fun getUserByName(accountName: String): UserEntity?
 
     /* 根据Id查询用户 */
     @Query("SELECT * FROM users WHERE id = :id")
@@ -22,13 +22,13 @@ interface UserDao {
     @Query(
         """
         SELECT * FROM users
-        WHERE username = :username
+        WHERE accountName = :accountName
         AND password = :password
         LIMIT 1
         """
     )
     suspend fun login(
-        username: String,
+        accountName: String,
         password: String,
     ): UserEntity?
 
