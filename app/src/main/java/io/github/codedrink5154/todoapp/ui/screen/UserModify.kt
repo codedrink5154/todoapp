@@ -11,6 +11,8 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Password
+import androidx.compose.material.icons.outlined.Person2
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,10 +77,18 @@ fun UserModify(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
-            EditRow(title = "用户名", content = userName, onClick = { editing = EditableField.NAME })
+            EditRow(
+                title = "用户名",
+                icon = Icons.Outlined.Person2,
+                content = userName,
+                onClick = { editing = EditableField.NAME })
         }
         item {
-            EditRow(title = "密码", content = "********", onClick = { editing = EditableField.PASSWORD })
+            EditRow(
+                title = "密码",
+                icon = Icons.Outlined.Password,
+                content = "********",
+                onClick = { editing = EditableField.PASSWORD })
         }
     }
 }
@@ -172,26 +182,41 @@ fun UserInfoEditDialog(
 
 // 可编辑的条目
 @Composable
-fun EditRow(title: String, content: String, onClick: () -> Unit) {
+fun EditRow(title: String, icon: ImageVector, content: String, onClick: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().wrapContentSize().clickable { onClick() }
+        modifier = Modifier.fillMaxWidth().wrapContentSize().clickable { onClick() },
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        )
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = title,
-                fontWeight = FontWeight.Bold,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    "",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = content,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.secondary,
                 )
                 Icon(Icons.Default.Edit, "", Modifier.size(16.dp))
             }
