@@ -34,14 +34,14 @@ import io.github.codedrink5154.todoapp.ui.components.ButtonField
 
 
 @Composable
-fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: String) {
+fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: String, accountName: String) {
     val context = LocalContext.current
     Column(
         modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        UserInfoCard(userName)
+        UserInfoCard(userName, accountName)
         ButtonField(
             icon = Icons.Default.Edit,
             title = "修改资料",
@@ -74,7 +74,7 @@ fun UserScreen(innerPadding: PaddingValues, onLogout: () -> Unit, userName: Stri
 }
 
 @Composable
-fun UserInfoCard(userName: String) {
+fun UserInfoCard(userName: String, accountName: String) {
     val quotes = listOf(
         "今天又是自律的一天！",
         "今日事，今日毕！",
@@ -86,22 +86,28 @@ fun UserInfoCard(userName: String) {
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(18.dp))
             Icon(Icons.Default.AccountCircle, "头像", modifier = Modifier.size(64.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = userName,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
+            Text(
+                text = "@".plus(accountName),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = quotes.random(),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.secondary,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(18.dp))
         }
     }
 }

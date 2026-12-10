@@ -186,7 +186,8 @@ fun MainScreen(appViewModel: AppViewModel) {
                     UserScreen(
                         innerPadding,
                         onLogout = { appViewModel.logout() },
-                        userName = user?.username ?: "无"
+                        userName = user?.username ?: "无",
+                        accountName = user?.accountName ?: "UnknownUser",
                     )
                 }
                 entry<UserModify> {
