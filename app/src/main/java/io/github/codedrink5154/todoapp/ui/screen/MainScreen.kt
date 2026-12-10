@@ -98,7 +98,6 @@ fun MainScreen(appViewModel: AppViewModel) {
             if (!NotificationPermission.hasPermission(context)) {
                 permissionDialogNOpen = true
             }
-            BackStack.switchTab(TodoList)
         }
         if (currentUser != null && !ExactAlarmPermission.checkPermission(context)) {
             permissionDialogEAOpen = true
