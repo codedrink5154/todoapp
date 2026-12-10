@@ -15,14 +15,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,12 +52,22 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.codedrink5154.todoapp.viewmodel.SettingsViewModel
 
 @Composable
-fun SettingScreen(innerPadding: PaddingValues) {
-    var checked by rememberSaveable { mutableStateOf(true) }
-    val themerChoices = listOf("跟随系统", "浅色", "深色")
+fun SettingScreen(innerPadding: PaddingValues, viewModel: SettingsViewModel = viewModel()) {
+    /* Compose自身保存的状态 */
+    val themeChoices = listOf("跟随系统", "浅色", "深色")
     var selected by rememberSaveable { mutableStateOf(0) }
+
+    /* 订阅ViewModel状态 */
+    val enableDynamicColor by viewModel.enableDynamicColor.collectAsStateWithLifecycle()
+    val darkTheme by viewModel.darkTheme.collectAsStateWithLifecycle()
+    val enableAutoLogin by viewModel.enableAutoLogin.collectAsStateWithLifecycle()
+    val enableTaskDescription by viewModel.enableTaskDescription.collectAsStateWithLifecycle()
+    val enablePermissionRequest by viewModel.enablePermissionRequest.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier.padding(innerPadding).fillMaxSize()
@@ -75,24 +88,16 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 icon = Icons.Default.Colorize,
                 title = "动态取色",
                 description = "根据壁纸自动选取应用配色",
-                checked = checked,
-                updateSwitchState = { checked = it },
-            )
-            HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
-            SwitchRow(
-                icon = Icons.Default.Contrast,
-                title = "高对比度",
-                description = "",
-                checked = false,
-                updateSwitchState = { checked = it },
+                checked = enableDynamicColor,
+                updateSwitchState = { viewModel.updateDynamicColor() },
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             MultiChoiceRow(
-                icon = Icons.Default.Palette,
+                icon = Icons.Default.LightMode,
                 title = "深色模式",
-                choices = themerChoices,
+                choices = themeChoices,
                 selected = selected,
-                updateSelected = { selected = it }
+                updateSelected = { selected = it; viewModel.updateDarkTheme(themeChoices[selected]) }
             )
         }
         Text(
@@ -110,25 +115,25 @@ fun SettingScreen(innerPadding: PaddingValues) {
             SwitchRow(
                 icon = Icons.Default.Key,
                 title = "自动登录",
-                description = "启动应用时无需密码直接登录当前账号",
-                checked = true,
-                updateSwitchState = { checked = it },
+                description = "启动App时以当前账号自动登录",
+                checked = enableAutoLogin,
+                updateSwitchState = { viewModel.updateAutoLogin() },
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             SwitchRow(
-                icon = Icons.Outlined.MenuBook,
+                icon = Icons.AutoMirrored.Outlined.MenuBook,
                 title = "显示任务描述",
                 description = "在任务列表中显示描述信息",
-                checked = true,
-                updateSwitchState = {},
+                checked = enableTaskDescription,
+                updateSwitchState = { viewModel.updateTaskDescription() },
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             SwitchRow(
-                icon = Icons.Default.Code,
-                title = "调试模式",
-                description = "调整高级选项",
-                checked = false,
-                updateSwitchState = { checked = it },
+                icon = Icons.Outlined.Lock,
+                title = "权限请求弹窗",
+                description = "打开App时的权限请求弹窗",
+                checked = enablePermissionRequest,
+                updateSwitchState = { viewModel.updatePermissionRequest() },
             )
         }
     }
@@ -141,7 +146,7 @@ fun SwitchRow(
     title: String,
     description: String,
     checked: Boolean,
-    updateSwitchState: (Boolean) -> Unit,
+    updateSwitchState: () -> Unit,
 ) {
     Row(
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp).heightIn(min = 52.dp).fillMaxWidth(),
@@ -181,7 +186,7 @@ fun SwitchRow(
         }
         Switch(
             checked = checked,
-            onCheckedChange = { },
+            onCheckedChange = { updateSwitchState() },
             enabled = true,
         )
     }
