@@ -3,7 +3,9 @@ package io.github.codedrink5154.todoapp.data.repository
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.codedrink5154.todoapp.data.local.dataStore
+import io.github.codedrink5154.todoapp.viewmodel.DarkMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -24,6 +26,30 @@ class SettingsRepository(
     suspend fun setDynamicColor(value: Boolean) {
         context.dataStore.edit {
             it[KEY_DYNAMIC_COLOR] = value
+        }
+    }
+
+    /* 深色模式 */
+    // 声明键
+    val KEY_DARK_MODE = stringPreferencesKey("dark_mode")
+
+    // 读取
+    // 先读取字符串，再转换回枚举类型
+    val darkModeFlow: Flow<DarkMode> =
+        context.dataStore.data.map {
+            val savedValue = it[KEY_DARK_MODE]
+
+            savedValue?.let { value ->
+                DarkMode.entries.firstOrNull { it.key == value }
+            }
+                ?: DarkMode.FOLLOW_SYSTEM
+        }
+
+    // 写入
+    // 先转换成字符串再写入，毕竟DataStore原生不支持存枚举~😡
+    suspend fun setDarkMode(value: DarkMode) {
+        context.dataStore.edit {
+            it[KEY_DARK_MODE] = value.key
         }
     }
 
