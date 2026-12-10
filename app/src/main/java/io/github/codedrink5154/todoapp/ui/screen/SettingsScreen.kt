@@ -100,6 +100,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 description = "根据壁纸自动选取应用配色",
                 checked = enableDynamicColor,
                 updateSwitchState = { viewModel.setDynamicColor(!enableDynamicColor) },
+                enabled = true
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             MultiChoiceRow(
@@ -128,6 +129,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 description = "启动App时以当前账号自动登录",
                 checked = enableAutoLogin,
                 updateSwitchState = { viewModel.updateAutoLogin() },
+                enabled = false
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             SwitchRow(
@@ -136,6 +138,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 description = "在任务列表中显示描述信息",
                 checked = enableTaskDescription,
                 updateSwitchState = { viewModel.updateTaskDescription() },
+                enabled = false
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             SwitchRow(
@@ -144,6 +147,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 description = "打开App时的权限请求弹窗",
                 checked = enablePermissionRequest,
                 updateSwitchState = { viewModel.updatePermissionRequest() },
+                enabled = false
             )
         }
     }
@@ -157,6 +161,7 @@ fun SwitchRow(
     description: String,
     checked: Boolean,
     updateSwitchState: () -> Unit,
+    enabled: Boolean,
 ) {
     Row(
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp).heightIn(min = 52.dp).fillMaxWidth(),
@@ -197,7 +202,7 @@ fun SwitchRow(
         Switch(
             checked = checked,
             onCheckedChange = { updateSwitchState() },
-            enabled = true,
+            enabled = enabled,
         )
     }
 }

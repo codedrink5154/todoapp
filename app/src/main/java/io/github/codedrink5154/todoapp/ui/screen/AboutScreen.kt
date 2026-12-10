@@ -60,7 +60,7 @@ fun AboutScreen(innerPadding: PaddingValues) {
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "版本 0.1.1",
+            text = "版本 0.1.2",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.secondary,
         )
