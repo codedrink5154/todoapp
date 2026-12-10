@@ -5,18 +5,29 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.PreferencesManager
 import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
+import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
 import io.github.codedrink5154.todoapp.data.repository.UserRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class AppViewModel(
     private val prefsManager: PreferencesManager,
-    private val repository: UserRepository,
+    private val userRepository: UserRepository,
+    private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
+
+    /* 动态配色状态 */
+    val enableDynamicColor: StateFlow<Boolean> = settingsRepository.dynamicColorFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = true,
+    )
 
     private var _currentUser = MutableStateFlow<UserEntity?>(null)
     val currentUser: StateFlow<UserEntity?> = _currentUser.asStateFlow()
@@ -36,7 +47,7 @@ class AppViewModel(
 
         viewModelScope.launch {
             try {
-                _currentUser.value = repository.getUserById(savedId)
+                _currentUser.value = userRepository.getUserById(savedId)
                 if (_currentUser.value == null) {
                     prefsManager.clearSavedUser()
                 }
@@ -61,7 +72,7 @@ class AppViewModel(
     /* 自动刷新当前用户,并写入登录凭据 */
     fun refreshCurrentUser(username: String) {
         viewModelScope.launch {
-            _currentUser.value = repository.getUserByName(username)
+            _currentUser.value = userRepository.getUserByName(username)
             storeSession()
         }
     }
@@ -88,7 +99,7 @@ class AppViewModel(
             try {
                 val updated = current.copy(username = normalizedName)
 
-                repository.updateUsername(updated)
+                userRepository.updateUsername(updated)
                 _currentUser.value = updated
                 Log.d("AppViewModel", "用户改名成功")
 
@@ -109,7 +120,7 @@ class AppViewModel(
         }
         viewModelScope.launch {
             try {
-                repository.updatePassword(_currentUser.value!!)
+                userRepository.updatePassword(_currentUser.value!!)
             } catch (e: CancellationException) {
                 Log.d("AppViewModel", "更新密码时被取消: ${e.message}")
             } catch (e: Exception) {

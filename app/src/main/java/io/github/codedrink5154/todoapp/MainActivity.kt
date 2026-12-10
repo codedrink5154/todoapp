@@ -11,12 +11,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.codedrink5154.todoapp.data.PreferencesManager
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
+import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
 import io.github.codedrink5154.todoapp.data.repository.UserRepository
 import io.github.codedrink5154.todoapp.notification.NotificationHelper
 import io.github.codedrink5154.todoapp.ui.theme.TodoAppTheme
@@ -30,10 +34,12 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val database = DatabaseProvider.getDatabase(applicationContext)
-                val repository = UserRepository(database.userDao())
+                val userRepository = UserRepository(database.userDao())
+                val settingsRepository = SettingsRepository(applicationContext)
                 AppViewModel(
                     prefsManager = PreferencesManager(applicationContext),
-                    repository = repository,
+                    userRepository = userRepository,
+                    settingsRepository = settingsRepository,
                 )
             }
         }
@@ -48,8 +54,14 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
 
+
         setContent {
-            TodoAppTheme {
+            // 从appViewModel中获取动态取色设置
+            val enableDynamicColor: Boolean by appViewModel.enableDynamicColor.collectAsStateWithLifecycle()
+
+            TodoAppTheme(
+                dynamicColor = enableDynamicColor
+            ) {
                 MainScreen(appViewModel = appViewModel)
             }
         }
