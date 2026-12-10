@@ -1,10 +1,15 @@
 package io.github.codedrink5154.todoapp.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 enum class DarkMode(val key: String) {
     FOLLOW_SYSTEM("跟随系统"),
@@ -18,16 +23,23 @@ enum class DarkMode(val key: String) {
     }
 }
 
-class SettingsViewModel : ViewModel() {
+class SettingsViewModel(
+    private val repo: SettingsRepository
+) : ViewModel() {
 
     // --外观设置--
     //
     /* 动态取色 */
-    private var _enableDynamicColor = MutableStateFlow(true)
-    val enableDynamicColor: StateFlow<Boolean> = _enableDynamicColor.asStateFlow()
+    val enableDynamicColor = repo.dynamicColorFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = true,
+    )
 
-    fun updateDynamicColor() {
-        _enableDynamicColor.update { !it }
+    fun setDynamicColor(value: Boolean) {
+        viewModelScope.launch {
+            repo.setDynamicColor(value)
+        }
     }
 
     /* 深色模式 */

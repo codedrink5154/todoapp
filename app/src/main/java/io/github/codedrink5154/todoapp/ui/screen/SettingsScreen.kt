@@ -50,21 +50,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
 import io.github.codedrink5154.todoapp.viewmodel.DarkMode
 import io.github.codedrink5154.todoapp.viewmodel.SettingsViewModel
+import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
 
 @Composable
-fun SettingScreen(innerPadding: PaddingValues, viewModel: SettingsViewModel = viewModel()) {
+fun SettingScreen(innerPadding: PaddingValues) {
+    /* 创建viewModel */
+    val context = LocalContext.current
+    val repository = SettingsRepository(context)
+    val factory = ViewModelFactory(repository)
+    val viewModel: SettingsViewModel = viewModel(factory = factory)
+
     /* Compose自身保存的状态 */
     val themeChoices: List<DarkMode> = listOf(DarkMode.FOLLOW_SYSTEM, DarkMode.LIGHT, DarkMode.DARK)
     var selected by rememberSaveable { mutableStateOf(0) } // 默认选取“跟随系统”
 
     /* 订阅ViewModel状态 */
-    val enableDynamicColor by viewModel.enableDynamicColor.collectAsStateWithLifecycle()
+    val enableDynamicColor: Boolean by viewModel.enableDynamicColor.collectAsStateWithLifecycle()
     val darkMode by viewModel.darkMode.collectAsStateWithLifecycle()
     val enableAutoLogin by viewModel.enableAutoLogin.collectAsStateWithLifecycle()
     val enableTaskDescription by viewModel.enableTaskDescription.collectAsStateWithLifecycle()
@@ -90,7 +99,7 @@ fun SettingScreen(innerPadding: PaddingValues, viewModel: SettingsViewModel = vi
                 title = "动态取色",
                 description = "根据壁纸自动选取应用配色",
                 checked = enableDynamicColor,
-                updateSwitchState = { viewModel.updateDynamicColor() },
+                updateSwitchState = { viewModel.setDynamicColor(!enableDynamicColor) },
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             MultiChoiceRow(
