@@ -79,7 +79,6 @@ fun UserInfoCard(userName: String) {
         "今天又是自律的一天！",
         "今日事，今日毕！",
         "你的任务完成了吗？",
-        "千金难买寸光阴"
     )
 
     OutlinedCard(
