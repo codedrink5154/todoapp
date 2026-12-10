@@ -43,11 +43,16 @@ class SettingsViewModel(
     }
 
     /* 深色模式 */
-    private var _darkMode = MutableStateFlow<DarkMode>(DarkMode.FOLLOW_SYSTEM)
-    val darkMode: StateFlow<DarkMode> = _darkMode.asStateFlow()
+    val darkMode: StateFlow<DarkMode> = repo.darkModeFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = DarkMode.FOLLOW_SYSTEM,
+    )
 
-    fun updateDarkTheme(newSelection: DarkMode) {
-        _darkMode.update { newSelection }
+    fun setDarkMode(newSelection: DarkMode) {
+        viewModelScope.launch {
+            repo.setDarkMode(newSelection)
+        }
     }
 
     // --行为设置--
