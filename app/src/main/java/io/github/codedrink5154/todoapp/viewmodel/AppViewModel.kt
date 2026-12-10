@@ -29,6 +29,13 @@ class AppViewModel(
         initialValue = true,
     )
 
+    /* 深色模式状态 */
+    val darkMode: StateFlow<DarkMode> = settingsRepository.darkModeFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = DarkMode.FOLLOW_SYSTEM,
+    )
+
     private var _currentUser = MutableStateFlow<UserEntity?>(null)
     val currentUser: StateFlow<UserEntity?> = _currentUser.asStateFlow()
 

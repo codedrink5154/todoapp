@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +27,7 @@ import io.github.codedrink5154.todoapp.notification.NotificationHelper
 import io.github.codedrink5154.todoapp.ui.theme.TodoAppTheme
 import io.github.codedrink5154.todoapp.ui.screen.MainScreen
 import io.github.codedrink5154.todoapp.viewmodel.AppViewModel
+import io.github.codedrink5154.todoapp.viewmodel.DarkMode
 
 @ExperimentalMaterial3Api
 class MainActivity : ComponentActivity() {
@@ -58,8 +60,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             // 从appViewModel中获取动态取色设置
             val enableDynamicColor: Boolean by appViewModel.enableDynamicColor.collectAsStateWithLifecycle()
+            // 获取深色模式设置
+            val darkMode: DarkMode by appViewModel.darkMode.collectAsStateWithLifecycle()
 
             TodoAppTheme(
+                darkTheme = when (darkMode) {
+                    DarkMode.FOLLOW_SYSTEM -> isSystemInDarkTheme()
+                    DarkMode.DARK -> true
+                    DarkMode.LIGHT -> false
+                },
                 dynamicColor = enableDynamicColor
             ) {
                 MainScreen(appViewModel = appViewModel)
