@@ -6,8 +6,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-enum class DarkThemeSelection {
-    FOLLOW_SYSTEM, DARK, LIGHT
+enum class DarkMode(val key: String) {
+    FOLLOW_SYSTEM("跟随系统"),
+    DARK("深色"),
+    LIGHT("浅色");
+
+    companion object {
+        fun getKey(element: DarkMode): String {
+            return element.key
+        }
+    }
 }
 
 class SettingsViewModel : ViewModel() {
@@ -23,11 +31,11 @@ class SettingsViewModel : ViewModel() {
     }
 
     /* 深色模式 */
-    private var _darkTheme = MutableStateFlow<String>("跟随系统")
-    val darkTheme: StateFlow<String> = _darkTheme.asStateFlow()
+    private var _darkMode = MutableStateFlow<DarkMode>(DarkMode.FOLLOW_SYSTEM)
+    val darkMode: StateFlow<DarkMode> = _darkMode.asStateFlow()
 
-    fun updateDarkTheme(newSelection: String) {
-        _darkTheme.update { newSelection }
+    fun updateDarkTheme(newSelection: DarkMode) {
+        _darkMode.update { newSelection }
     }
 
     // --行为设置--

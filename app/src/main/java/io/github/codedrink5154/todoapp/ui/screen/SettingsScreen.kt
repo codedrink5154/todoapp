@@ -54,17 +54,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.codedrink5154.todoapp.viewmodel.DarkMode
 import io.github.codedrink5154.todoapp.viewmodel.SettingsViewModel
 
 @Composable
 fun SettingScreen(innerPadding: PaddingValues, viewModel: SettingsViewModel = viewModel()) {
     /* Compose自身保存的状态 */
-    val themeChoices = listOf("跟随系统", "浅色", "深色")
-    var selected by rememberSaveable { mutableStateOf(0) }
+    val themeChoices: List<DarkMode> = listOf(DarkMode.FOLLOW_SYSTEM, DarkMode.LIGHT, DarkMode.DARK)
+    var selected by rememberSaveable { mutableStateOf(0) } // 默认选取“跟随系统”
 
     /* 订阅ViewModel状态 */
     val enableDynamicColor by viewModel.enableDynamicColor.collectAsStateWithLifecycle()
-    val darkTheme by viewModel.darkTheme.collectAsStateWithLifecycle()
+    val darkMode by viewModel.darkMode.collectAsStateWithLifecycle()
     val enableAutoLogin by viewModel.enableAutoLogin.collectAsStateWithLifecycle()
     val enableTaskDescription by viewModel.enableTaskDescription.collectAsStateWithLifecycle()
     val enablePermissionRequest by viewModel.enablePermissionRequest.collectAsStateWithLifecycle()
@@ -95,7 +96,7 @@ fun SettingScreen(innerPadding: PaddingValues, viewModel: SettingsViewModel = vi
             MultiChoiceRow(
                 icon = Icons.Default.LightMode,
                 title = "深色模式",
-                choices = themeChoices,
+                choices = themeChoices.map { DarkMode.getKey(it) },
                 selected = selected,
                 updateSelected = { selected = it; viewModel.updateDarkTheme(themeChoices[selected]) }
             )
