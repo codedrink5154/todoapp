@@ -69,7 +69,7 @@ fun SearchFiled(
             TextField(
                 value = searchQuery,
                 onValueChange = { updateSearchQuery(it) },
-                modifier = Modifier.width(220.dp).height(48.dp).focusRequester(focusRequester),
+                modifier = Modifier.width(165.dp).height(48.dp).focusRequester(focusRequester),
                 textStyle = TextStyle(
                     fontSize = 14.sp,
                     platformStyle = PlatformTextStyle(
@@ -102,7 +102,8 @@ fun SearchFiled(
                 } else {
                     Icons.Outlined.FilterAlt
                 },
-                contentDescription = "根据任务内容过滤"
+                contentDescription = "根据任务内容过滤",
+                tint = MaterialTheme.colorScheme.secondary,
             )
         }
     }

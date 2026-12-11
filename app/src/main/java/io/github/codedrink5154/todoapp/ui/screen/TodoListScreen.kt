@@ -174,6 +174,7 @@ fun TodoListScreen(
                     updateIsSearchExpanded = { isSearchExpanded = it },
                     animationDuration = 300,
                 )
+                Spacer(Modifier.width(6.dp))
             }
             Spacer(Modifier.height(10.dp))
 
