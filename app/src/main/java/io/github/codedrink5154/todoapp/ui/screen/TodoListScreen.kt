@@ -45,9 +45,11 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -167,13 +169,28 @@ fun TodoListScreen(
                 )
                 Spacer(Modifier.width(4.dp))
                 // 搜索框
-                SearchFiled(
-                    searchQuery = searchQuery,
-                    isSearchExpanded = isSearchExpanded,
-                    updateSearchQuery = { searchQuery = it },
-                    updateIsSearchExpanded = { isSearchExpanded = it },
-                    animationDuration = 300,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    IconButton(
+                        onClick = {}
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Checklist,
+                            contentDescription = "",
+                            tint = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
+                    SearchFiled(
+                        searchQuery = searchQuery,
+                        isSearchExpanded = isSearchExpanded,
+                        updateSearchQuery = { searchQuery = it },
+                        updateIsSearchExpanded = { isSearchExpanded = it },
+                        animationDuration = 300,
+                    )
+                }
                 Spacer(Modifier.width(6.dp))
             }
             Spacer(Modifier.height(10.dp))
