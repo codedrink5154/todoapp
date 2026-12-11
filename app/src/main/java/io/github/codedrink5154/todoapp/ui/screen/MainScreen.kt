@@ -6,12 +6,14 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -216,6 +218,7 @@ fun MainScreen(appViewModel: AppViewModel) {
 @Composable
 fun BackTopBar(text: String) {
     TopAppBar(
+        modifier = Modifier.padding(horizontal = 8.dp),
         title = {
             Text(
                 text = text,
@@ -225,14 +228,14 @@ fun BackTopBar(text: String) {
         },
         navigationIcon = {
             Box(
-                modifier = Modifier.width(26.dp),
+                modifier = Modifier.width(28.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 IconButton(onClick = { BackStack.goBack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "返回",
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
