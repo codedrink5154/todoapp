@@ -41,6 +41,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
@@ -179,21 +181,21 @@ fun TodoListScreen(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     // 删除按钮
-                    AnimatedVisibility(
-                        visible = visualMode && selectedTasks.isNotEmpty(),
-                        enter = fadeIn(spring()),
-                        exit = fadeOut(spring()),
-                    ) {
-                        IconButton(
-                            onClick = { todoViewModel.deleteSelectedTasks(context) },
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.DeleteForever,
-                                contentDescription = "删除所有已选择的任务",
-                                tint = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    }
+                    // AnimatedVisibility(
+                    //     visible = visualMode && selectedTasks.isNotEmpty(),
+                    //     enter = fadeIn(spring()),
+                    //     exit = fadeOut(spring()),
+                    // ) {
+                    //     IconButton(
+                    //         onClick = { todoViewModel.deleteSelectedTasks(context) },
+                    //     ) {
+                    //         Icon(
+                    //             imageVector = Icons.Outlined.DeleteForever,
+                    //             contentDescription = "删除所有已选择的任务",
+                    //             tint = MaterialTheme.colorScheme.error,
+                    //         )
+                    //     }
+                    // }
                     // 多选按钮
                     IconButton(
                         onClick = { todoViewModel.switchVisualMode() },
@@ -266,20 +268,50 @@ fun TodoListScreen(
             }
         }
 
+        // FAB
         FloatingActionButton(
-            onClick = todoViewModel::addTask,
+            onClick = {
+                if (visualMode) todoViewModel.deleteSelectedTasks(context) else todoViewModel.addTask()
+            },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(20.dp),
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = if (visualMode) {
+                if (selectedTasks.isNotEmpty()) {
+                    MaterialTheme.colorScheme.errorContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                }
+            } else {
+                MaterialTheme.colorScheme.primary
+            },
+            contentColor = if (visualMode) {
+                if (selectedTasks.isNotEmpty()) {
+                    MaterialTheme.colorScheme.onErrorContainer
+                } else {
+                    MaterialTheme.colorScheme.error
+                }
+            } else {
+                MaterialTheme.colorScheme.onPrimary
+            }
+
         ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "添加任务",
-            )
+            if (visualMode) {
+                Icon(
+                    imageVector = if (selectedTasks.isNotEmpty()) Icons.Default.Delete
+                    else Icons.Default.DeleteForever,
+                    contentDescription = "删除所有已选择的任务",
+                    // tint = MaterialTheme.colorScheme.error,
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "添加任务",
+                )
+            }
         }
     }
+    // FAB End
 
     if (isEditing) {
         EditTaskSheet(todoViewModel)
