@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.SelectAll
@@ -135,6 +136,10 @@ fun TodoListScreen(
     /* 是否正在编辑任务 */
     val isEditing by todoViewModel.isEditing.collectAsStateWithLifecycle()
 
+    /* 订阅任务选择有关值 */
+    val selectedTasks by todoViewModel.selectedTasks.collectAsStateWithLifecycle()
+    val visualMode by todoViewModel.visualMode.collectAsStateWithLifecycle()
+
     /* 添加任务时只需要标题 */
     val draftTitle by todoViewModel.title.collectAsStateWithLifecycle()
 
@@ -168,21 +173,42 @@ fun TodoListScreen(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 Spacer(Modifier.width(4.dp))
-                // 搜索框
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.End,
                 ) {
+                    // 删除按钮
+                    AnimatedVisibility(
+                        visible = visualMode && selectedTasks.isNotEmpty(),
+                        enter = fadeIn(spring()),
+                        exit = fadeOut(spring()),
+                    ) {
+                        IconButton(
+                            onClick = { todoViewModel.deleteSelectedTasks(context) },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.DeleteForever,
+                                contentDescription = "删除所有已选择的任务",
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                    // 多选按钮
                     IconButton(
-                        onClick = {}
+                        onClick = { todoViewModel.switchVisualMode() },
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = if (visualMode) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background
+                        )
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Checklist,
                             contentDescription = "",
-                            tint = MaterialTheme.colorScheme.secondary,
+                            tint = if (visualMode) MaterialTheme.colorScheme.primary else
+                                MaterialTheme.colorScheme.secondary,
                         )
                     }
+                    // 搜索框
                     SearchFiled(
                         searchQuery = searchQuery,
                         isSearchExpanded = isSearchExpanded,
@@ -215,6 +241,7 @@ fun TodoListScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(items = filteredTodoList, key = { it.id }) { task ->
+                        val selected = selectedTasks.contains(task.id)
                         MediumTodoRow(
                             context = context,
                             modifier = Modifier.animateItem(
@@ -223,8 +250,16 @@ fun TodoListScreen(
                                 placementSpec = spring(),
                             ),
                             task = task,
-                            onToggle = { todoViewModel.toggleDone(context, task.id) },
-                            onClick = { todoViewModel.editTask(task.id) },
+                            onToggle = {
+                                if (!visualMode)
+                                    todoViewModel.toggleDone(context, task.id)
+                            },
+                            onClick = {
+                                if (visualMode)
+                                    todoViewModel.selectOrUnselectTask(task.id)
+                                else todoViewModel.editTask(task.id)
+                            },
+                            selected = selected,
                         )
                     }
                 }
@@ -295,7 +330,8 @@ private fun MediumTodoRow(
     modifier: Modifier,
     onToggle: () -> Unit,
     onClick: () -> Unit,
-    viewModel: TodoViewModel = viewModel()
+    viewModel: TodoViewModel = viewModel(),
+    selected: Boolean,
 ) {
     // 设置截止时间字符串:文本
     val deadlineString = if (task.deadline != null) {
@@ -303,20 +339,28 @@ private fun MediumTodoRow(
     } else ""
 
     // 设置截止时间字符串:颜色
-    val timeColor = if (task.deadline != null && !task.done) {
-        val deadlineDate = Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toLocalDate()
-        val nowDate = LocalDate.now()
-        if (deadlineDate.year == nowDate.year && deadlineDate.dayOfYear - nowDate.dayOfYear <= 3) MaterialTheme.colorScheme.onErrorContainer
-        else MaterialTheme.colorScheme.onTertiaryContainer
-    } else MaterialTheme.colorScheme.onTertiaryContainer
+    val timeColor =
+        if (selected) MaterialTheme.colorScheme.onTertiaryContainer else if (task.deadline != null && !task.done) {
+            val deadlineDate = Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toLocalDate()
+            val nowDate = LocalDate.now()
+            if (deadlineDate.year == nowDate.year && deadlineDate.dayOfYear - nowDate.dayOfYear <= 3) MaterialTheme.colorScheme.onErrorContainer
+            else MaterialTheme.colorScheme.onTertiaryContainer
+        } else MaterialTheme.colorScheme.onTertiaryContainer
 
-    val timeContainerColor =
-        if (timeColor == MaterialTheme.colorScheme.onErrorContainer) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
+    /* 时间标签背景颜色 */
+    val timeContainerColor = if (selected) MaterialTheme.colorScheme.tertiaryContainer
+    else if (timeColor == MaterialTheme.colorScheme.onErrorContainer) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
 
     Surface(
         modifier = modifier.fillMaxWidth().clickable { onClick() },
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else
+            MaterialTheme.colorScheme.surfaceContainerLow,
+        border = if (selected) BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        ) else null,
+
     ) {
         Column(
             horizontalAlignment = Alignment.Start,
@@ -392,8 +436,10 @@ private fun MediumTodoRow(
                                 if (!task.category.isNullOrBlank())
                                     SmallLabel(
                                         title = "#".plus(task.category),
-                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = if (selected) MaterialTheme.colorScheme.onTertiaryContainer else
+                                            MaterialTheme.colorScheme.onPrimaryContainer,
+                                        containerColor = if (selected) MaterialTheme.colorScheme.tertiaryContainer else
+                                            MaterialTheme.colorScheme.primaryContainer,
                                     )
 
                                 // 显示截止时间
@@ -439,23 +485,23 @@ private fun MediumTodoRow(
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                    Spacer(Modifier.width(4.dp))
-                    IconButton(
-                        onClick = { viewModel.removeTask(context, task.id) },
-                        modifier = Modifier.size(28.dp),
-                    ) {
-                        Icon(
-                            Icons.Outlined.Delete,
-                            "删除任务",
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(23.dp),
-                        )
-                    }
+                    // Spacer(Modifier.width(4.dp))
+                    // IconButton(
+                    //     onClick = { viewModel.removeTask(context, task.id) },
+                    //     modifier = Modifier.size(28.dp),
+                    // ) {
+                    //     Icon(
+                    //         Icons.Outlined.Delete,
+                    //         "删除任务",
+                    //         tint = MaterialTheme.colorScheme.secondary,
+                    //         modifier = Modifier.size(23.dp),
+                    //     )
+                    // }
                 }
             }
             AnimatedVisibility(
                 /// TODO: 在这里做一个开关，根据用户的设置来确定是否显示
-                visible = !task.done && task.description.trim().isNotBlank(),
+                visible = !task.done && task.description.trim().isNotBlank() && !selected,
                 enter = expandVertically(
                     expandFrom = Alignment.Top,
                     animationSpec = spring(),

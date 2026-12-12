@@ -19,7 +19,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.forEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 enum class Page {
@@ -40,6 +42,38 @@ class TodoViewModel(
     fun updateCurrentUserId(userId: Int) {
         _currentUserId.value = userId
         Log.d("TodoViewModel", "更新了当前用户Id: $userId")
+    }
+
+    /* 当前是否处于多选模式 */
+    private var _visualMode = MutableStateFlow(false)
+    val visualMode = _visualMode.asStateFlow()
+
+    /* 被选中的任务 */
+    private var _selectedTasks = MutableStateFlow<List<Int>>(emptyList())
+    val selectedTasks = _selectedTasks.asStateFlow()
+
+    /* 切换VisualMode */
+    fun switchVisualMode() {
+        _selectedTasks.update { emptyList() }
+        _visualMode.update { !it }
+    }
+
+    /* 切换任务的选中状态 */
+    fun selectOrUnselectTask(id: Int) {
+        if (selectedTasks.value.contains(id)) {
+            _selectedTasks.update { it.minus(id) }
+        } else {
+            _selectedTasks.update { it.plus(id) }
+        }
+    }
+
+    /* 删除所有选中的任务 */
+    fun deleteSelectedTasks(context: Context) {
+        _selectedTasks.value.forEach {
+            removeTask(context, id = it)
+        }
+        _selectedTasks.update { emptyList() }
+        _visualMode.update { false }
     }
 
     /* 编辑器是否开启 */
