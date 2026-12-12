@@ -197,6 +197,7 @@ fun MainScreen(appViewModel: AppViewModel) {
                     UserModify(
                         innerPadding,
                         userName = user?.username ?: "无",
+                        account = user?.accountName ?: "没有获取的账户名称",
                         changeName = { newName, onResult ->
                             appViewModel.updateName(newName, onResult)
                         },

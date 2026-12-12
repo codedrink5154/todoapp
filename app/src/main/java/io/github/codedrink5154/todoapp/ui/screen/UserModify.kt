@@ -41,6 +41,7 @@ enum class EditableField {
 fun UserModify(
     innerPadding: PaddingValues,
     userName: String,
+    account: String,
     changeName: (String, (Boolean) -> Unit) -> Unit,
     changePassword: (String) -> Unit
 ) {
@@ -76,6 +77,13 @@ fun UserModify(
         modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        item {
+            Text(
+                text = "当前账户:  $account",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
         item {
             EditRow(
                 title = "昵称",
