@@ -3,6 +3,7 @@ package io.github.codedrink5154.todoapp.ui.screen
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -509,20 +510,9 @@ private fun MediumTodoRow(
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                    // Spacer(Modifier.width(4.dp))
-                    // IconButton(
-                    //     onClick = { viewModel.removeTask(context, task.id) },
-                    //     modifier = Modifier.size(28.dp),
-                    // ) {
-                    //     Icon(
-                    //         Icons.Outlined.Delete,
-                    //         "删除任务",
-                    //         tint = MaterialTheme.colorScheme.secondary,
-                    //         modifier = Modifier.size(23.dp),
-                    //     )
-                    // }
                 }
             }
+            // 任务描述
             AnimatedVisibility(
                 /// TODO: 在这里做一个开关，根据用户的设置来确定是否显示
                 visible = !task.done && task.description.trim().isNotBlank() && !selected,
@@ -541,7 +531,7 @@ private fun MediumTodoRow(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 4,
-                    modifier = Modifier.padding(horizontal = 19.dp, vertical = 10.dp),
+                    modifier = Modifier.padding(horizontal = 19.dp, vertical = 10.dp).animateContentSize(),
                     overflow = TextOverflow.Ellipsis,
                 )
             }
