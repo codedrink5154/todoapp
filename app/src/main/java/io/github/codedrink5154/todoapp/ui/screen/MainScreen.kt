@@ -13,6 +13,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -141,6 +142,7 @@ fun MainScreen(appViewModel: AppViewModel) {
                                 color = MaterialTheme.colorScheme.secondary,
                             )
                         },
+                        modifier = Modifier.height(90.dp)
                     )
             }
         },
@@ -219,7 +221,7 @@ fun MainScreen(appViewModel: AppViewModel) {
 @Composable
 fun BackTopBar(text: String) {
     TopAppBar(
-        modifier = Modifier.padding(horizontal = 8.dp),
+        modifier = Modifier.height(90.dp).padding(horizontal = 8.dp),
         title = {
             Text(
                 text = text,
