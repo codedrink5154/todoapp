@@ -159,6 +159,22 @@ fun TodoListScreen(
         }
     }
 
+    /* 标题字符串 */
+    val titleText = when {
+        visualMode -> when {
+            selectedTasks.isNotEmpty() -> "已选择${selectedTasks.count()}个任务"
+            else -> "选择任务"
+        }
+
+        else -> "待办事项"
+    }
+
+    /* 标题颜色 */
+    val titleColor = when {
+        visualMode -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.primary
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -170,11 +186,11 @@ fun TodoListScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "待办事项",
+                    text = titleText,
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = titleColor,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp).animateContentSize()
                 )
                 Spacer(Modifier.width(4.dp))
                 Row(
