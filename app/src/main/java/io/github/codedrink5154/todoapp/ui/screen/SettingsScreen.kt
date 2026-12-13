@@ -1,5 +1,6 @@
 package io.github.codedrink5154.todoapp.ui.screen
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -276,10 +278,17 @@ fun MultiChoiceRow(
                 }
 
             }
+
+            val iconRotation by animateFloatAsState(
+                targetValue = if (expanded) 90f else 0f,
+                label = "icon_rotation"
+            )
+
             Icon(
-                imageVector = if (expanded) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = if (expanded) "已展开" else "已关闭",
-                tint = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+                tint = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.rotate(iconRotation)
             )
             Spacer(Modifier.width(20.dp))
         }
