@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Palette
@@ -255,11 +257,6 @@ fun MultiChoiceRow(
             }
         }
         Row {
-            Icon(
-                imageVector = if (expanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
-                contentDescription = if (expanded) "已展开" else "已关闭",
-                tint = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-            )
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = !expanded },
@@ -279,6 +276,11 @@ fun MultiChoiceRow(
                 }
 
             }
+            Icon(
+                imageVector = if (expanded) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = if (expanded) "已展开" else "已关闭",
+                tint = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+            )
             Spacer(Modifier.width(20.dp))
         }
     }
