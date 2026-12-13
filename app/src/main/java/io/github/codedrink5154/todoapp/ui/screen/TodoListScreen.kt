@@ -2,6 +2,7 @@ package io.github.codedrink5154.todoapp.ui.screen
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -180,22 +181,6 @@ fun TodoListScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    // 删除按钮
-                    // AnimatedVisibility(
-                    //     visible = visualMode && selectedTasks.isNotEmpty(),
-                    //     enter = fadeIn(spring()),
-                    //     exit = fadeOut(spring()),
-                    // ) {
-                    //     IconButton(
-                    //         onClick = { todoViewModel.deleteSelectedTasks(context) },
-                    //     ) {
-                    //         Icon(
-                    //             imageVector = Icons.Outlined.DeleteForever,
-                    //             contentDescription = "删除所有已选择的任务",
-                    //             tint = MaterialTheme.colorScheme.error,
-                    //         )
-                    //     }
-                    // }
                     // 多选按钮
                     IconButton(
                         onClick = { todoViewModel.switchVisualMode() },
@@ -268,6 +253,32 @@ fun TodoListScreen(
             }
         }
 
+        // FAB使用的颜色
+
+        val fabContainerColor by animateColorAsState(
+            targetValue = when {
+                visualMode -> when {
+                    selectedTasks.isNotEmpty() -> MaterialTheme.colorScheme.errorContainer
+                    else -> MaterialTheme.colorScheme.surfaceContainer
+                }
+
+                else -> MaterialTheme.colorScheme.primary
+            },
+            label = "fab_container_color"
+        )
+
+        val fabContentColor by animateColorAsState(
+            targetValue = when {
+                visualMode -> when {
+                    selectedTasks.isNotEmpty() -> MaterialTheme.colorScheme.onErrorContainer
+                    else -> MaterialTheme.colorScheme.onSurface
+                }
+
+                else -> MaterialTheme.colorScheme.onPrimary
+            },
+            label = "fab_content_color"
+        )
+
         // FAB
         FloatingActionButton(
             onClick = {
@@ -276,32 +287,13 @@ fun TodoListScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(20.dp),
-            containerColor = if (visualMode) {
-                if (selectedTasks.isNotEmpty()) {
-                    MaterialTheme.colorScheme.errorContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                }
-            } else {
-                MaterialTheme.colorScheme.primary
-            },
-            contentColor = if (visualMode) {
-                if (selectedTasks.isNotEmpty()) {
-                    MaterialTheme.colorScheme.onErrorContainer
-                } else {
-                    MaterialTheme.colorScheme.error
-                }
-            } else {
-                MaterialTheme.colorScheme.onPrimary
-            }
-
+            containerColor = fabContainerColor,
+            contentColor = fabContentColor
         ) {
             if (visualMode) {
                 Icon(
-                    imageVector = if (selectedTasks.isNotEmpty()) Icons.Default.Delete
-                    else Icons.Default.DeleteForever,
+                    imageVector = Icons.Default.DeleteForever,
                     contentDescription = "删除所有已选择的任务",
-                    // tint = MaterialTheme.colorScheme.error,
                 )
             } else {
                 Icon(
