@@ -36,6 +36,13 @@ class AppViewModel(
         initialValue = DarkMode.FOLLOW_SYSTEM,
     )
 
+    /* AMOLED状态 */
+    val amoledMode: StateFlow<Boolean> = settingsRepository.amoledModeFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false,
+    )
+
     private var _currentUser = MutableStateFlow<UserEntity?>(null)
     val currentUser: StateFlow<UserEntity?> = _currentUser.asStateFlow()
 

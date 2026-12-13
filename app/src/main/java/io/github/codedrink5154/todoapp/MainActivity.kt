@@ -62,6 +62,8 @@ class MainActivity : ComponentActivity() {
             val enableDynamicColor: Boolean by appViewModel.enableDynamicColor.collectAsStateWithLifecycle()
             // 获取深色模式设置
             val darkMode: DarkMode by appViewModel.darkMode.collectAsStateWithLifecycle()
+            // 获取AMOLED设置
+            val amoledMode: Boolean by appViewModel.amoledMode.collectAsStateWithLifecycle()
 
             TodoAppTheme(
                 darkTheme = when (darkMode) {
@@ -69,6 +71,7 @@ class MainActivity : ComponentActivity() {
                     DarkMode.DARK -> true
                     DarkMode.LIGHT -> false
                 },
+                amoledMode = amoledMode,
                 dynamicColor = enableDynamicColor
             ) {
                 MainScreen(appViewModel = appViewModel)

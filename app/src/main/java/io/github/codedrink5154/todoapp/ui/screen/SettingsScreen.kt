@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -75,6 +76,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
     /* 订阅ViewModel状态 */
     val enableDynamicColor: Boolean by viewModel.enableDynamicColor.collectAsStateWithLifecycle()
     val darkMode: DarkMode by viewModel.darkMode.collectAsStateWithLifecycle()
+    val amoledMode: Boolean by viewModel.amoledMode.collectAsStateWithLifecycle()
     val enableAutoLogin by viewModel.enableAutoLogin.collectAsStateWithLifecycle()
     val enableTaskDescription by viewModel.enableTaskDescription.collectAsStateWithLifecycle()
     val enablePermissionRequest by viewModel.enablePermissionRequest.collectAsStateWithLifecycle()
@@ -113,6 +115,15 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 choices = themeChoices.map { DarkMode.getKey(it) },
                 selected = selected,
                 updateSelected = { selected = it; viewModel.setDarkMode(themeChoices[selected]) }
+            )
+            HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
+            SwitchRow(
+                icon = Icons.Default.DarkMode,
+                title = "AMOLED模式",
+                description = "在深色模式下使用纯黑背景",
+                checked = amoledMode,
+                updateSwitchState = { viewModel.setAmoledMode(!amoledMode) },
+                enabled = true
             )
         }
         Text(

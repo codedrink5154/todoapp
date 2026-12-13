@@ -55,6 +55,19 @@ class SettingsViewModel(
         }
     }
 
+    /* AMOLED模式 */
+    val amoledMode: StateFlow<Boolean> = repo.amoledModeFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false,
+    )
+
+    fun setAmoledMode(value: Boolean) {
+        viewModelScope.launch {
+            repo.setAmoledMode(value)
+        }
+    }
+
     // --行为设置--
     //
     /* 自动登录 */

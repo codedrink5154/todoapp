@@ -53,4 +53,20 @@ class SettingsRepository(
         }
     }
 
+    /* AMOLED模式 */
+    val KEY_AMOLED_MODE = booleanPreferencesKey("amoled_mode")
+
+    // 读取
+    val amoledModeFlow: Flow<Boolean> =
+        context.dataStore.data.map {
+            it[KEY_AMOLED_MODE] ?: false
+        }
+
+    // 写入
+    suspend fun setAmoledMode(value: Boolean) {
+        context.dataStore.edit {
+            it[KEY_AMOLED_MODE] = value
+        }
+    }
+
 }
