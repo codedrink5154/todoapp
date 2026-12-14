@@ -20,9 +20,10 @@ object DatabaseProvider {
                 context.applicationContext,
                 AppDatabase::class.java,
                 "app_database"
-            ).build().also {
-                INSTANCE = it // 保存到INSTANCE
-            }
+            ).addMigrations(MIGRATION_1_2)
+                .build().also {
+                    INSTANCE = it // 保存到INSTANCE
+                }
         }
     }
 }
