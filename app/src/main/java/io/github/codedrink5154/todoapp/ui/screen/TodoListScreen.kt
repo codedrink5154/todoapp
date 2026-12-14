@@ -411,7 +411,7 @@ private fun MediumTodoRow(
         shape = MaterialTheme.shapes.large,
         color = when {
             selected -> MaterialTheme.colorScheme.primaryContainer
-            pinned -> MaterialTheme.colorScheme.secondaryContainer
+            pinned -> MaterialTheme.colorScheme.surfaceContainerHigh
             else -> MaterialTheme.colorScheme.surfaceContainerLow
         },
         border = when {
@@ -581,8 +581,8 @@ private fun MediumTodoRow(
                 ) + fadeOut(spring())
             ) {
                 HorizontalDivider(
-                    Modifier.fillMaxWidth().padding(horizontal = 2.dp),
-                    color = if (task.pinned) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
                 )
                 Text(
                     text = task.description,
