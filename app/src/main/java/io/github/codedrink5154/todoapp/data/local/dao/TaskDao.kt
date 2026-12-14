@@ -24,7 +24,7 @@ interface TaskDao {
         WHERE ownerId = :ownerId
         ORDER BY
             done ASC,
-            CASE WHEN pinnned IS TRUE THEN 1 ELSE 0 END ASC,
+            pinned DESC,
             CASE WHEN deadline IS NULL THEN 1 ELSE 0 END ASC,
             deadline ASC
     """
