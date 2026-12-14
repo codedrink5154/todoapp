@@ -171,7 +171,10 @@ class TodoViewModel(
         if (index < 0) return
 
         val task = todoList.value[index] // 需要修改状态的任务
-        val newTask = task.copy(done = !task.done) // 修改状态
+        val newTask = task.copy(
+            done = !task.done,
+            pinned = false
+        )
 
         syncAlarmWithTask(context, newTask)
 
