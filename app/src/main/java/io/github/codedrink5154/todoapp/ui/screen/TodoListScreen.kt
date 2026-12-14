@@ -121,6 +121,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
+@ExperimentalMaterial3Api
 fun TodoListScreen(
     innerPadding: PaddingValues,
     appViewModel: AppViewModel,

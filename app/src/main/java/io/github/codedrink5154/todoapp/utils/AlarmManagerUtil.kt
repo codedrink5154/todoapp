@@ -5,6 +5,8 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
+import androidx.compose.material3.ExperimentalMaterial3Api
 import io.github.codedrink5154.todoapp.AlarmReceiver
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import java.time.Instant
@@ -12,6 +14,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /* 根据任务状态调整定时通知,在大部分情况下，应该直接调用此函数而不是下方的函数  */
+@ExperimentalMaterial3Api
 fun syncAlarmWithTask(context: Context, task: TaskEntity) {
     // 任务还未完成
     if (!task.done) {
@@ -28,6 +31,7 @@ fun syncAlarmWithTask(context: Context, task: TaskEntity) {
 
 /* 创建定时通知任务 */
 @SuppressLint("ServiceCast", "ScheduleExactAlarm")
+@ExperimentalMaterial3Api
 fun createNotificationAlarm(context: Context, task: TaskEntity) {
     val taskId = task.id
     val taskTitle = task.title
@@ -42,6 +46,13 @@ fun createNotificationAlarm(context: Context, task: TaskEntity) {
         val alarmManager = context.getSystemService(
             Context.ALARM_SERVICE
         ) as AlarmManager
+
+        // 检查是否拥有权限，防止崩溃
+        if (!alarmManager.canScheduleExactAlarms()) {
+            Toast.makeText(context, "没有精确闹钟权限，无法创建通知！", Toast.LENGTH_SHORT).show()
+            cancelNotificationAlarm(context, task)
+            return
+        }
 
         // 创建一个Intent，以及要发送的数据
         val intent = Intent(context, AlarmReceiver::class.java).apply {
@@ -70,6 +81,7 @@ fun createNotificationAlarm(context: Context, task: TaskEntity) {
 /* 删除定时通知 */
 // 需要外部传入需要取消的任务TaskEntity对象
 @SuppressLint("ServiceCast")
+@ExperimentalMaterial3Api
 fun cancelNotificationAlarm(context: Context, task: TaskEntity) {
     val taskId = task.id
     val taskTitle = task.title
