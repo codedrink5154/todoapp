@@ -162,6 +162,8 @@ fun TodoListScreen(
         }
     }
 
+    val taskCount = todoList.count { !it.done }
+
     /* 标题字符串 */
     val titleText = when {
         visualMode -> when {
@@ -169,7 +171,7 @@ fun TodoListScreen(
             else -> "选择任务"
         }
 
-        else -> "待办事项"
+        else -> "待办事项".plus("(${taskCount})")
     }
 
     /* 标题颜色 */
