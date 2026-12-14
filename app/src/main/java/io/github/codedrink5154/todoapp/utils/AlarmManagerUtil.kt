@@ -7,6 +7,9 @@ import android.content.Context
 import android.content.Intent
 import io.github.codedrink5154.todoapp.AlarmReceiver
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /* 根据任务状态调整定时通知,在大部分情况下，应该直接调用此函数而不是下方的函数  */
 fun syncAlarmWithTask(context: Context, task: TaskEntity) {
@@ -28,6 +31,11 @@ fun syncAlarmWithTask(context: Context, task: TaskEntity) {
 fun createNotificationAlarm(context: Context, task: TaskEntity) {
     val taskId = task.id
     val taskTitle = task.title
+    val taskDeadline =
+        if (task.deadline != null) Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toLocalTime()
+            .format(
+                DateTimeFormatter.ofPattern("HH:mm")
+            ) else null
     val triggerTime = transformRemindTime(task.remind, task.deadline)
     if (triggerTime != null) {
         // 创建ALarmManager
@@ -39,6 +47,7 @@ fun createNotificationAlarm(context: Context, task: TaskEntity) {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra("task_id", taskId)
             putExtra("task_title", taskTitle)
+            putExtra("task_deadline", taskDeadline)
         }
 
         // 封装PendingIntent
@@ -64,6 +73,11 @@ fun createNotificationAlarm(context: Context, task: TaskEntity) {
 fun cancelNotificationAlarm(context: Context, task: TaskEntity) {
     val taskId = task.id
     val taskTitle = task.title
+    val taskDeadline =
+        if (task.deadline != null) Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toLocalTime()
+            .format(
+                DateTimeFormatter.ofPattern("HH:mm")
+            ) else null
     val alarmManager = context.getSystemService(
         Context.ALARM_SERVICE
     ) as AlarmManager
@@ -71,6 +85,7 @@ fun cancelNotificationAlarm(context: Context, task: TaskEntity) {
     val intent = Intent(context, AlarmReceiver::class.java).apply {
         putExtra("task_id", taskId)
         putExtra("task_title", taskTitle)
+        putExtra("task_deadline", taskDeadline)
     }
 
     val pendingIntent = PendingIntent.getBroadcast(

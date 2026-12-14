@@ -15,10 +15,13 @@ class AlarmReceiver : BroadcastReceiver() {
         val taskId = intent.getIntExtra("task_id", 1)
         // 接收任务标题
         val taskTitle = intent.getStringExtra("task_title")
+        // 接收任务截止时间
+        val taskDeadlin = intent.getStringExtra("task_deadline")
+
         NotificationHelper(context).showNotification(
             id = taskId,
             title = taskTitle ?: "您有一个任务即将到期",
-            content = "请及时处理任务",
+            content = if (taskDeadlin != null) "任务将于${taskDeadlin}截止" else "您有任务需要处理",
         )
     }
 }
