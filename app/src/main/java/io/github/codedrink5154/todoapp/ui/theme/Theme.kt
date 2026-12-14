@@ -19,7 +19,7 @@ fun ColorScheme.amoledMode(): ColorScheme {
         background = Color.Black,
         surface = lerp(surface, Color.Black, 0.9f),
         surfaceContainer = lerp(surfaceContainer, Color.Black, 0.4f),
-        surfaceContainerLow = lerp(surfaceContainerLow, Color.Black, 0.28f),
+        surfaceContainerLow = lerp(surfaceContainerLow, Color.Black, 0.2f),
         surfaceContainerHigh = lerp(surfaceContainerHigh, Color.Black, 0.2f),
     )
 }
