@@ -70,7 +70,7 @@ fun SearchFiled(
             TextField(
                 value = searchQuery,
                 onValueChange = { updateSearchQuery(it) },
-                modifier = Modifier.width(165.dp).height(48.dp).focusRequester(focusRequester),
+                modifier = Modifier.width(110.dp).height(48.dp).focusRequester(focusRequester),
                 textStyle = TextStyle(
                     fontSize = 14.sp,
                     platformStyle = PlatformTextStyle(
