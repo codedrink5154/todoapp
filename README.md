@@ -28,8 +28,8 @@
 
 API版本: `33 <= SDK_VERSION <= 37`
 
-`Android 13.0(Tiramisu)`已测试可用。
-`Android 14.0`已测试可用。
+- `Android 13.0(Tiramisu)`已测试可用。
+- `Android 14.0`已测试可用。
 
 ### 权限
 
