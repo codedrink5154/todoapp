@@ -5,8 +5,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.RequiresPermission
+import androidx.compose.material3.ExperimentalMaterial3Api
 import io.github.codedrink5154.todoapp.notification.NotificationHelper
 
+@ExperimentalMaterial3Api
 class AlarmReceiver : BroadcastReceiver() {
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -22,6 +24,7 @@ class AlarmReceiver : BroadcastReceiver() {
             id = taskId,
             title = taskTitle ?: "您有一个任务即将到期",
             content = if (taskDeadlin != null) "任务将于${taskDeadlin}截止" else "您有任务需要处理",
+            context = context,
         )
     }
 }
