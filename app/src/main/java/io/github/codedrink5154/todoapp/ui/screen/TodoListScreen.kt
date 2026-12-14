@@ -49,6 +49,8 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.Pin
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Delete
@@ -540,12 +542,29 @@ private fun MediumTodoRow(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(end = 8.dp),
                 ) {
-                    if (!task.done && task.remind != null) {
+                    AnimatedVisibility(
+                        visible = !task.done && task.remind != null,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
                         Icon(
                             imageVector = Icons.Default.Alarm,
                             contentDescription = "表示该任务会在未来提醒",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = task.pinned,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PushPin,
+                            contentDescription = "该任务被置顶了",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 8.dp).size(20.dp)
                         )
                     }
                 }
@@ -563,7 +582,10 @@ private fun MediumTodoRow(
                     animationSpec = spring(),
                 ) + fadeOut(spring())
             ) {
-                HorizontalDivider(Modifier.fillMaxWidth().padding(horizontal = 2.dp))
+                HorizontalDivider(
+                    Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                    color = if (task.pinned) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant
+                )
                 Text(
                     text = task.description,
                     style = MaterialTheme.typography.bodyMedium,
