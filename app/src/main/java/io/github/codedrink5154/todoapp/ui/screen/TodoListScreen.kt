@@ -420,10 +420,6 @@ private fun MediumTodoRow(
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
 
-            pinned -> BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
 
             else -> null
         }
