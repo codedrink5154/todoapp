@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -258,12 +259,14 @@ fun TodoListScreen(
                                 if (!visualMode)
                                     todoViewModel.toggleDone(context, task.id)
                             },
-                            onClick = {
+                            onSingleClick = {
                                 if (visualMode)
                                     todoViewModel.selectOrUnselectTask(task.id)
                                 else todoViewModel.editTask(task.id)
                             },
+                            onLongClick = { todoViewModel.togglePinTask(task.id) },
                             selected = selected,
+                            pinned = task.pinned,
                         )
                     }
                 }
@@ -370,9 +373,11 @@ private fun MediumTodoRow(
     task: TaskEntity,
     modifier: Modifier,
     onToggle: () -> Unit,
-    onClick: () -> Unit,
+    onSingleClick: () -> Unit,
+    onLongClick: () -> Unit,
     viewModel: TodoViewModel = viewModel(),
     selected: Boolean,
+    pinned: Boolean,
 ) {
     // 设置截止时间字符串:文本
     val deadlineString = if (task.deadline != null) {
@@ -393,14 +398,31 @@ private fun MediumTodoRow(
     else if (timeColor == MaterialTheme.colorScheme.onErrorContainer) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
 
     Surface(
-        modifier = modifier.fillMaxWidth().clickable { onClick() },
+        modifier = modifier.fillMaxWidth().combinedClickable(
+            onClick = onSingleClick,
+            onClickLabel = "单次点击编辑任务",
+            onLongClick = onLongClick,
+            onLongClickLabel = "长按设置置顶"
+        ),
         shape = MaterialTheme.shapes.large,
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer else
-            MaterialTheme.colorScheme.surfaceContainerLow,
-        border = if (selected) BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
-        ) else null,
+        color = when {
+            selected -> MaterialTheme.colorScheme.primaryContainer
+            pinned -> MaterialTheme.colorScheme.secondaryContainer
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        border = when {
+            selected -> BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+
+            pinned -> BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+
+            else -> null
+        }
 
     ) {
         Column(

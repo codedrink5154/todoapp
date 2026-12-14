@@ -58,6 +58,19 @@ class TodoViewModel(
         _visualMode.update { !it }
     }
 
+    /* 切换任务的置顶状态 */
+    fun togglePinTask(id: Int) {
+        val index = todoList.value.indexOfFirst { it.id == id }
+        if (index < 0) return
+
+        val task = todoList.value[index]
+        val newTask = task.copy(pinned = !task.pinned)
+
+        viewModelScope.launch {
+            repository.updateTask(newTask)
+        }
+    }
+
     /* 切换任务的选中状态 */
     fun selectOrUnselectTask(id: Int) {
         if (selectedTasks.value.contains(id)) {

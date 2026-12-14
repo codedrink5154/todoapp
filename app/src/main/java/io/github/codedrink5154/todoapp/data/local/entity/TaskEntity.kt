@@ -16,5 +16,6 @@ data class TaskEntity(
     val deadline: Long?,
     val remind: Int?, // 在remind分钟前提醒
     val done: Boolean = false,
+    val pinned: Boolean = false,
     val createdAt: Long,
 )
