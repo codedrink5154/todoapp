@@ -92,6 +92,9 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
     val factory = ViewModelFactory(repository)
     val viewModel: FocusViewModel = viewModel(factory = factory)
 
+    // 创建ApplicationContext给计时器使用
+    val appContext = context.applicationContext
+
     // 更新viewModel状态
     LaunchedEffect(userId) {
         viewModel.refreshUserId(userId)
@@ -155,9 +158,9 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             IconButton(
                 onClick = {
                     when (isTicking) {
-                        TimerStatus.STOP -> viewModel.startFocusTimer()
+                        TimerStatus.STOP -> viewModel.startFocusTimer(appContext)
                         TimerStatus.PAUSE -> {
-                            viewModel.resumeFocusTimer()
+                            viewModel.resumeFocusTimer(appContext)
                         }
 
                         TimerStatus.RUNNING -> viewModel.pauseFocusTimer()

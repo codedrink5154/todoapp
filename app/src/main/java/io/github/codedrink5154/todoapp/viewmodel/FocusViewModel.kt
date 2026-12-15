@@ -9,6 +9,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import io.github.codedrink5154.todoapp.notification.NotificationHelper
+import io.github.codedrink5154.todoapp.utils.NotificationPermission
 import io.github.codedrink5154.todoapp.utils.syncAlarmWithTask
 import kotlinx.coroutines.Delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -159,7 +161,7 @@ class FocusViewModel(
     }
 
     /* 开始计时器 */
-    fun startFocusTimer() {
+    fun startFocusTimer(context: Context) {
         val state = _focusTimerState.value
 
         if (state.status == TimerStatus.RUNNING) return
@@ -190,6 +192,14 @@ class FocusViewModel(
                 // 截止时停止
                 if (remaining == 0L) {
                     if (_selectedMode.value == 1) {
+                        if (NotificationPermission.hasPermission(context))
+                            NotificationHelper(context).showNotification(
+                                channelId = NotificationHelper.FOCUS_REMIND,
+                                id = 1,
+                                title = "计时器结束！",
+                                content = "想必你一定专心学习了很久",
+                                context = context,
+                            )
                         // 如果是倒计时模式，就直接停止
                         _focusTimerState.update {
                             it.copy(
@@ -204,6 +214,15 @@ class FocusViewModel(
                         val nextIsWorking = !_focusTimerState.value.isWorking
                         val nextMinutes = if (nextIsWorking) 25 else 5
                         val nextDuration = nextMinutes * 60_000L
+
+                        if (NotificationPermission.hasPermission(context))
+                            NotificationHelper(context).showNotification(
+                                channelId = NotificationHelper.FOCUS_REMIND,
+                                id = 1,
+                                title = if (nextIsWorking) "要开始工作了！" else "休息时间到！",
+                                content = if (nextIsWorking) "请放下手机开始专注吧" else "养精蓄锐",
+                                context = context,
+                            )
 
                         _targetTime.value = nextMinutes
                         endTimeMillis = System.currentTimeMillis() + nextDuration
@@ -244,9 +263,9 @@ class FocusViewModel(
     }
 
     /* 继续计时 */
-    fun resumeFocusTimer() {
+    fun resumeFocusTimer(context: Context) {
         if (_focusTimerState.value.status != TimerStatus.PAUSE) return
-        startFocusTimer()
+        startFocusTimer(context)
     }
 
     /* 重置计时 */

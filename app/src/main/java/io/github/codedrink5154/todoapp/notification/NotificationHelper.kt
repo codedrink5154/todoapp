@@ -54,7 +54,7 @@ class NotificationHelper(
     /* 直接显示通知 */
     // 暂时先不区分不同通知的pendingIntent
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-    @ExperimentalMaterial3Api
+    @OptIn(ExperimentalMaterial3Api::class)
     fun showNotification(
         channelId: String,
         id: Int, // requestCode
