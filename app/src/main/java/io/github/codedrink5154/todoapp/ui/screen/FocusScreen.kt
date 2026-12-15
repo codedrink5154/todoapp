@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Start
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.ToggleOn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -74,6 +75,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import io.github.codedrink5154.todoapp.ui.components.ExpandContainer
 import io.github.codedrink5154.todoapp.ui.components.SmallTodoRow
 import io.github.codedrink5154.todoapp.viewmodel.FocusViewModel
 import io.github.codedrink5154.todoapp.viewmodel.TimerStatus
@@ -176,25 +178,6 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-
-        /* 模式选择 */
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.width(180.dp),
-        ) {
-            modes.forEachIndexed { index, label ->
-                SegmentedButton(
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = modes.size
-                    ),
-                    label = { Text(label) },
-                    selected = index == selectedMode,
-                    onClick = { viewModel.updateMode(index) },
-                    enabled = isTicking == TimerStatus.STOP
-                )
-            }
-        }
-
         /* 计时器 */
         Column(
             modifier = Modifier.weight(1f),
@@ -230,6 +213,31 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             TimeControlButtonRow()
             /* 进度条 */
             LinearProgressIndicatorSample(viewModel)
+        }
+
+        ExpandContainer(
+            icon = Icons.Default.ToggleOn,
+            iconRotate = 0f,
+            title = "切换模式",
+            alignment = Alignment.CenterHorizontally
+        ) {
+            /* 模式选择 */
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier.width(180.dp),
+            ) {
+                modes.forEachIndexed { index, label ->
+                    SegmentedButton(
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = modes.size
+                        ),
+                        label = { Text(label) },
+                        selected = index == selectedMode,
+                        onClick = { viewModel.updateMode(index) },
+                        enabled = isTicking == TimerStatus.STOP
+                    )
+                }
+            }
         }
 
         /* 置顶任务列表 */
@@ -356,74 +364,22 @@ fun TaskListColumn(
     onToggle: () -> Unit,
     onSingleClick: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp)
+    ExpandContainer(
+        icon = Icons.Default.PushPin,
+        iconRotate = 45f,
+        title = "置顶的任务",
+        alignment = Alignment.Start
     ) {
-        var expanded by rememberSaveable { mutableStateOf(false) }
-
-        val rotation by animateFloatAsState(
-            targetValue = if (expanded) 90f else 0f
-        )
-
-        /* 可点击的标题栏 */
-        if (todoList.isNotEmpty()) {
-            Surface(
-                modifier = Modifier.clickable { expanded = !expanded },
-                shape = MaterialTheme.shapes.small,
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp)
-                ) {
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            Icons.Default.PushPin,
-                            "",
-                            Modifier.size(12.dp).rotate(45f),
-                            MaterialTheme.colorScheme.secondary,
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = "置顶的任务",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "展开",
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.rotate(rotation)
-                    )
-                }
-            }
-        }
-
-        /* 任务列表 */
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically(
-                expandFrom = Alignment.Top
-            ),
-            exit = shrinkVertically(
-                shrinkTowards = Alignment.Top
-            )
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp),
+            verticalArrangement = Arrangement.Bottom,
         ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp),
-                verticalArrangement = Arrangement.Bottom,
-            ) {
-                items(items = todoList, key = { it.id }) { task ->
-                    SmallTodoRow(
-                        context = context,
-                        task = task,
-                        onToggle = {}
-                    )
-                }
+            items(items = todoList, key = { it.id }) { task ->
+                SmallTodoRow(
+                    context = context,
+                    task = task,
+                    onToggle = {}
+                )
             }
         }
     }
