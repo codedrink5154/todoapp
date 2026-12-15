@@ -7,12 +7,15 @@ import android.content.Intent
 import androidx.annotation.RequiresPermission
 import androidx.compose.material3.ExperimentalMaterial3Api
 import io.github.codedrink5154.todoapp.notification.NotificationHelper
+import io.github.codedrink5154.todoapp.utils.NotificationPermission
 
 @ExperimentalMaterial3Api
 class AlarmReceiver : BroadcastReceiver() {
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     override fun onReceive(context: Context, intent: Intent) {
+        //检查通知权限
+        if (!NotificationPermission.hasPermission(context)) return
         // 接收任务Id
         val taskId = intent.getIntExtra("task_id", 1)
         // 接收任务标题
