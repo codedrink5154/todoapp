@@ -421,7 +421,6 @@ fun TaskListColumn(
                     SmallTodoRow(
                         context = context,
                         task = task,
-                        onSingleClick = {},
                         onToggle = {}
                     )
                 }

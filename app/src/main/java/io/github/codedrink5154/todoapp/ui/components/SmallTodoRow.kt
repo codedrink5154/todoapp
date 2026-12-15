@@ -46,12 +46,9 @@ fun SmallTodoRow(
     context: Context,
     task: TaskEntity,
     onToggle: () -> Unit,
-    onSingleClick: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier.padding(vertical = 3.dp).fillMaxWidth().combinedClickable(
-            onClick = onSingleClick,
-        ),
+        modifier = Modifier.padding(vertical = 3.dp).fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
