@@ -176,7 +176,7 @@ fun TodoListScreen(
             else -> "选择任务"
         }
 
-        else -> "待办事项".plus("(${taskCount})")
+        else -> "待办事项".plus(if (taskCount != 0) "(${taskCount})" else "")
     }
 
     /* 标题颜色 */
