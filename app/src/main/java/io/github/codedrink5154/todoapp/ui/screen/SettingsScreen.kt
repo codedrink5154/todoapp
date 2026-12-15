@@ -81,9 +81,9 @@ fun SettingScreen(innerPadding: PaddingValues) {
     val enableTaskDescription by viewModel.enableTaskDescription.collectAsStateWithLifecycle()
     val enablePermissionRequest by viewModel.enablePermissionRequest.collectAsStateWithLifecycle()
 
-    /* Compose自身保存的状态 */
+    /* 支持的主题选择和当前选择的主题（下标） */
     val themeChoices: List<DarkMode> = listOf(DarkMode.FOLLOW_SYSTEM, DarkMode.LIGHT, DarkMode.DARK)
-    var selected by rememberSaveable { mutableStateOf(themeChoices.indexOf(darkMode)) } // 默认选取“跟随系统”
+    val selected = themeChoices.indexOf(darkMode)
 
     Column(
         modifier = Modifier.padding(innerPadding).fillMaxSize()
@@ -114,7 +114,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 title = "深色模式",
                 choices = themeChoices.map { DarkMode.getKey(it) },
                 selected = selected,
-                updateSelected = { selected = it; viewModel.setDarkMode(themeChoices[selected]) }
+                updateSelected = { viewModel.setDarkMode(themeChoices[it]) }
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             SwitchRow(
