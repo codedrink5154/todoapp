@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
@@ -159,7 +160,10 @@ fun TodoListScreen(
     val filteredTodoList = remember(todoList, searchQuery) {
         val query = searchQuery.trim()
         todoList.filter {
-            query.isBlank() || (it.title + it.category).contains(query, ignoreCase = true)
+            query.isBlank() || (it.title + (it.category ?: "") + (it.description)).contains(
+                query,
+                ignoreCase = true
+            )
         }
     }
 
@@ -233,6 +237,7 @@ fun TodoListScreen(
 
             if (filteredTodoList.isEmpty()) {
                 EmptyTodoState(
+                    filterMode = isSearchExpanded,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
@@ -345,14 +350,14 @@ fun TodoListScreen(
 }
 
 @Composable
-private fun EmptyTodoState(modifier: Modifier = Modifier) {
+private fun EmptyTodoState(filterMode: Boolean, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            imageVector = Icons.Default.CheckCircle,
+            imageVector = if (filterMode) Icons.Filled.Close else Icons.Default.CheckCircle,
             contentDescription = null,
             modifier = Modifier.size(56.dp),
             // tint可以给图标着色,这里通过alpha来设置透明度
@@ -360,12 +365,17 @@ private fun EmptyTodoState(modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "还没有任务",
+            text = if (filterMode) "没有符合条件的任务" else "还没有任务",
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "点击按钮添加任务",
+            text = if (filterMode) listOf(
+                "（无奈）",
+                "你可能记错了吧",
+                "没找到",
+                "😮‍💨"
+            ).random() else "点击按钮添加任务",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
