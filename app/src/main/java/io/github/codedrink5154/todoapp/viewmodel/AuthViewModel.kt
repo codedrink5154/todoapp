@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import sun.security.util.KnownOIDs
 
 class AuthViewModel(private val repository: UserRepository) : ViewModel() {
     /* 是否正在注册 */
