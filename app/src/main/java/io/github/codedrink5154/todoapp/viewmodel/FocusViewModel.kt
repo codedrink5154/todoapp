@@ -87,7 +87,7 @@ class FocusViewModel(
         val task = todoList.value[index]
         val newTask = task.copy(
             done = !task.done,
-            pinned = true
+            pinned = false
         )
 
         syncAlarmWithTask(context, newTask)
