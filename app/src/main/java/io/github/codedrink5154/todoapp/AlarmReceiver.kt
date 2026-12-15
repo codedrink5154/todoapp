@@ -24,6 +24,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val taskDeadlin = intent.getStringExtra("task_deadline")
 
         NotificationHelper(context).showNotification(
+            channelId = NotificationHelper.TASK_REMIND,
             id = taskId,
             title = taskTitle ?: "您有一个任务即将到期",
             content = if (taskDeadlin != null) "任务将于${taskDeadlin}截止" else "您有任务需要处理",

@@ -21,31 +21,43 @@ class NotificationHelper(
     /* 创建通知管理器 */
     private val notificationManager = NotificationManagerCompat.from(context)
 
-    /* 定义CHANNEL_ID */
+    /* 定义CHANNEL_ID和对应名称 */
     companion object {
-        const val CHANNEL_ID = "reminder"
+        const val TASK_REMIND = "reminder"
+        const val FOCUS_REMIND = "focus"
+
+        val channels: List<Pair<String, String>> = listOf(
+            TASK_REMIND to "任务提醒",
+            FOCUS_REMIND to "专注计时"
+        )
     }
 
     /* 创建并注册通知渠道 */
     fun createChannel() {
-        // 先检查API等级
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            "任务提醒",
-            NotificationManager.IMPORTANCE_HIGH
-        )
+
+        // 取得NotificationManager
         val manager = context.getSystemService(
             NotificationManager::class.java
         )
-        manager.createNotificationChannel(channel)
-        Log.d("Notification", "importance = ${channel.importance}")
+
+        // 创建渠道
+        channels.forEach { (id, name) ->
+            val channel = NotificationChannel(
+                id,
+                name,
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            manager.createNotificationChannel(channel)
+        }
     }
 
     /* 直接显示通知 */
+    // 暂时先不区分不同通知的pendingIntent
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     @ExperimentalMaterial3Api
     fun showNotification(
-        id: Int,
+        channelId: String,
+        id: Int, // requestCode
         title: String,
         content: String,
         context: Context
@@ -54,18 +66,18 @@ class NotificationHelper(
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP
 
-            putExtra("task_id", id)
+            putExtra("id", id)
         }
 
         val pendingIntent = PendingIntent.getActivity(
             context,
-            id,
+            id, // requestCode
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val notification = NotificationCompat.Builder(
-            context, CHANNEL_ID
+            context, channelId
         )
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
@@ -76,6 +88,6 @@ class NotificationHelper(
             .build()
 
         // 使用上方定义的notificationManager
-        notificationManager.notify(id, notification)
+        notificationManager.notify(channelId, id, notification)
     }
 }
