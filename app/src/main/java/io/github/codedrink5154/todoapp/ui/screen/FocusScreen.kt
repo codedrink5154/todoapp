@@ -1,6 +1,11 @@
 package io.github.codedrink5154.todoapp.ui.screen
 
+import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,15 +14,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Start
 import androidx.compose.material.icons.filled.Stop
@@ -25,6 +36,7 @@ import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -36,12 +48,14 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ExperimentalComposeApi
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
@@ -49,6 +63,7 @@ import androidx.compose.runtime.isTraceInProgress
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -57,7 +72,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
+import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import io.github.codedrink5154.todoapp.ui.components.SmallTodoRow
 import io.github.codedrink5154.todoapp.viewmodel.FocusViewModel
 import io.github.codedrink5154.todoapp.viewmodel.TimerStatus
 import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
@@ -72,6 +89,11 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
     val repository = TaskRepository(taskDao = database.taskDao())
     val factory = ViewModelFactory(repository)
     val viewModel: FocusViewModel = viewModel(factory = factory)
+
+    // 更新viewModel状态
+    LaunchedEffect(userId) {
+        viewModel.refreshUserId(userId)
+    }
 
     // 收集状态流
     var focusTimeState = viewModel.focusTimerState.collectAsStateWithLifecycle().value
@@ -149,10 +171,31 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp)
+            .padding(horizontal = 28.dp)
             .padding(innerPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
     ) {
+
+        /* 模式选择 */
+        SingleChoiceSegmentedButtonRow(
+            modifier = Modifier.width(180.dp),
+        ) {
+            modes.forEachIndexed { index, label ->
+                SegmentedButton(
+                    shape = SegmentedButtonDefaults.itemShape(
+                        index = index,
+                        count = modes.size
+                    ),
+                    label = { Text(label) },
+                    selected = index == selectedMode,
+                    onClick = { viewModel.updateMode(index) },
+                    enabled = isTicking == TimerStatus.STOP
+                )
+            }
+        }
+
+        /* 计时器 */
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.Center,
@@ -163,6 +206,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
                 1 -> "工作"
                 else -> "剩余"
             }
+
             /* 工作/休息 状态 */
             Text(
                 text = indicate,
@@ -185,32 +229,23 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             /* 计时器控制 */
             TimeControlButtonRow()
             /* 进度条 */
-            LinearProgressIndicatorSample()
+            LinearProgressIndicatorSample(viewModel)
         }
-        /* 模式选择 */
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.width(180.dp),
-        ) {
-            modes.forEachIndexed { index, label ->
-                SegmentedButton(
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = modes.size
-                    ),
-                    label = { Text(label) },
-                    selected = index == selectedMode,
-                    onClick = { viewModel.updateMode(index) },
-                    enabled = isTicking == TimerStatus.STOP
-                )
-            }
-        }
+
+        /* 置顶任务列表 */
+        TaskListColumn(
+            todoList = todoList,
+            context = context,
+            onToggle = { },
+            onSingleClick = { },
+        )
     }
 }
 
 /** 进度条 **/
 @ExperimentalMaterial3Api
 @Composable
-fun LinearProgressIndicatorSample(viewModel: FocusViewModel = viewModel()) {
+fun LinearProgressIndicatorSample(viewModel: FocusViewModel) {
     var state = viewModel.focusTimerState.collectAsStateWithLifecycle().value
     var remainingTime = state.remainingTime
     var totalTitme = if (state.totalDuration != 0L) state.totalDuration else 1
@@ -308,6 +343,87 @@ fun CountdownTimeEditDialog(
                     ) {
                         Text("确定")
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TaskListColumn(
+    todoList: List<TaskEntity>,
+    context: Context,
+    onToggle: () -> Unit,
+    onSingleClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp)
+    ) {
+        var expanded by rememberSaveable { mutableStateOf(false) }
+
+        val rotation by animateFloatAsState(
+            targetValue = if (expanded) 90f else 0f
+        )
+
+        /* 可点击的标题栏 */
+        if (todoList.isNotEmpty()) {
+            Surface(
+                modifier = Modifier.clickable { expanded = !expanded },
+                shape = MaterialTheme.shapes.small,
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp)
+                ) {
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Default.PushPin,
+                            "",
+                            Modifier.size(12.dp).rotate(45f),
+                            MaterialTheme.colorScheme.secondary,
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = "置顶的任务",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = "展开",
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.rotate(rotation)
+                    )
+                }
+            }
+        }
+
+        /* 任务列表 */
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(
+                expandFrom = Alignment.Top
+            ),
+            exit = shrinkVertically(
+                shrinkTowards = Alignment.Top
+            )
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp),
+                verticalArrangement = Arrangement.Bottom,
+            ) {
+                items(items = todoList, key = { it.id }) { task ->
+                    SmallTodoRow(
+                        context = context,
+                        task = task,
+                        onSingleClick = {},
+                        onToggle = {}
+                    )
                 }
             }
         }

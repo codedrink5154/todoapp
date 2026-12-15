@@ -1,17 +1,21 @@
 package io.github.codedrink5154.todoapp.viewmodel
 
 import android.util.Log
+import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import kotlinx.coroutines.Delay
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -44,10 +48,10 @@ class FocusViewModel(
     }
 
     /* 当前使用的用户ID */
-    private var userId: Int = 0
+    private var userId = MutableStateFlow(0)
 
     fun refreshUserId(value: Int) {
-        userId = value
+        userId.update { value }
     }
 
     /* 目标时间，单位分钟 */
@@ -63,11 +67,13 @@ class FocusViewModel(
     val countdownTimeEditing: StateFlow<Boolean> = _countdownTimeEditing.asStateFlow()
 
     /* 置顶任务列表 */
-    val todoList: StateFlow<List<TaskEntity>> = repo.getPinnedTasksByUserId(userId).stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
-    )
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val todoList: StateFlow<List<TaskEntity>> =
+        userId.flatMapLatest { repo.getPinnedTasksByUserId(it) }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     fun openEditor() {
         if (_focusTimerState.value.status != TimerStatus.STOP) return
