@@ -68,7 +68,7 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
     LaunchedEffect(loginSuccess) {
         if (loginSuccess == true) {
             viewModel.updatePassword("")
-            onLoginSuccess(userName)
+            onLoginSuccess(userName.trim())
             BackStack.switchTab(TodoList)
             Toast.makeText(context, "登录成功", Toast.LENGTH_SHORT).show()
         } else if (loginSuccess == false) {
