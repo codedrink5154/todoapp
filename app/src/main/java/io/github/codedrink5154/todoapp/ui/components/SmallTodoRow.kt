@@ -45,7 +45,7 @@ import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 fun SmallTodoRow(
     context: Context,
     task: TaskEntity,
-    onToggle: () -> Unit,
+    onToggle: (Int) -> Unit,
 ) {
     Surface(
         modifier = Modifier.padding(vertical = 3.dp).fillMaxWidth(),
@@ -99,7 +99,7 @@ fun SmallTodoRow(
             /* 完成按钮，单独放最后 */
             IconToggleButton(
                 checked = task.done,
-                onCheckedChange = { onToggle() },
+                onCheckedChange = { onToggle(task.id) },
                 modifier = Modifier.size(26.dp),
             ) {
                 Icon(

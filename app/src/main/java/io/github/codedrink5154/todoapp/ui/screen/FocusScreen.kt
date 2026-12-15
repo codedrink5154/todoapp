@@ -244,8 +244,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
         TaskListColumn(
             todoList = todoList,
             context = context,
-            onToggle = { },
-            onSingleClick = { },
+            onToggle = { id -> viewModel.toggleDone(context, id) },
         )
     }
 }
@@ -361,8 +360,7 @@ fun CountdownTimeEditDialog(
 fun TaskListColumn(
     todoList: List<TaskEntity>,
     context: Context,
-    onToggle: () -> Unit,
-    onSingleClick: () -> Unit,
+    onToggle: (Int) -> Unit,
 ) {
     if (todoList.isNotEmpty())
         ExpandContainer(
@@ -379,7 +377,7 @@ fun TaskListColumn(
                     SmallTodoRow(
                         context = context,
                         task = task,
-                        onToggle = {}
+                        onToggle = onToggle
                     )
                 }
             }

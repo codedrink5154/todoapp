@@ -1,12 +1,15 @@
 package io.github.codedrink5154.todoapp.viewmodel
 
+import android.content.Context
 import android.util.Log
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import io.github.codedrink5154.todoapp.utils.syncAlarmWithTask
 import kotlinx.coroutines.Delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -74,6 +77,25 @@ class FocusViewModel(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    /** 此方法从TodoViewModel复制，但是略有修改：保留置顶状态 **/
+    @OptIn(ExperimentalMaterial3Api::class)
+    fun toggleDone(context: Context, id: Int) {
+        val index = todoList.value.indexOfFirst { it.id == id }
+        if (index < 0) return
+
+        val task = todoList.value[index]
+        val newTask = task.copy(
+            done = !task.done,
+            pinned = true
+        )
+
+        syncAlarmWithTask(context, newTask)
+
+        viewModelScope.launch {
+            repo.updateTask(newTask)
+        }
+    }
 
     fun openEditor() {
         if (_focusTimerState.value.status != TimerStatus.STOP) return
