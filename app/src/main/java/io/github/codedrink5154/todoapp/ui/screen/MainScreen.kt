@@ -203,7 +203,12 @@ fun MainScreen(appViewModel: AppViewModel) {
                         changeName = { newName, onResult ->
                             appViewModel.updateName(newName, onResult)
                         },
-                        changePassword = { appViewModel.updatePassword(it) }
+                        changePassword = { newPassword, onResult ->
+                            // onConfirm调用changePassword
+                            // changePassword调用updatePassword
+                            // 这就是回调地狱吗😨
+                            appViewModel.updatePassword(newPassword, onResult)
+                        }
                     )
                 }
                 entry<About> {

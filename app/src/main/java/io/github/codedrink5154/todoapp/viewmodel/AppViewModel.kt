@@ -128,17 +128,36 @@ class AppViewModel(
     }
 
     /* 更新当前用户的密码 */
-    fun updatePassword(newPassword: String) {
-        _currentUser.update { user ->
-            user?.copy(password = newPassword)
+    fun updatePassword(
+        newPassword: String,
+        onResult: (Boolean) -> Unit,
+    ) {
+        val current = _currentUser.value
+
+        if (current == null || newPassword.isBlank()) {
+            onResult(false)
+            return
         }
+
+        if (current.password == newPassword) {
+            onResult(true)
+            return
+        }
+
         viewModelScope.launch {
             try {
-                userRepository.updatePassword(_currentUser.value!!)
+                val updated = current.copy(password = newPassword)
+                userRepository.updatePassword(updated)
+
+                _currentUser.update { user ->
+                    if (user?.id == current.id) updated else user
+                }
+                onResult(true)
             } catch (e: CancellationException) {
-                Log.d("AppViewModel", "更新密码时被取消: ${e.message}")
+                throw e // 抛出异常，交给协程框架处理
             } catch (e: Exception) {
                 Log.e("AppViewModel", "更新密码时发生错误: ${e.message}")
+                onResult(false)
             }
         }
     }

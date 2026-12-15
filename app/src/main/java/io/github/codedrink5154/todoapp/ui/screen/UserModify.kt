@@ -43,7 +43,7 @@ fun UserModify(
     userName: String,
     account: String,
     changeName: (String, (Boolean) -> Unit) -> Unit,
-    changePassword: (String) -> Unit
+    changePassword: (String, (Boolean) -> Unit) -> Unit, // 一个高阶函数，先接收一个字符串，再接受一个函数
 ) {
 
     // 表示编辑器是否开启
@@ -67,8 +67,7 @@ fun UserModify(
             onDismiss = { editing = null },
             errorMessage = "密码修改失败",
             onConfirm = { newPassword, onResult ->
-                changePassword(newPassword.trim())
-                onResult(true)
+                changePassword(newPassword, onResult)
             },
         )
     }
@@ -178,7 +177,7 @@ fun UserInfoEditDialog(
                                 }
                             }
                         },
-                        enabled = text.trim().isNotBlank() && !isSaving,
+                        enabled = text.isNotBlank() && !isSaving,
                     ) {
                         Text(if (isSaving) "保存中..." else "确定")
                     }
