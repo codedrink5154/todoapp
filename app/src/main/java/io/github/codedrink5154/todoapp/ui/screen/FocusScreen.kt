@@ -364,23 +364,24 @@ fun TaskListColumn(
     onToggle: () -> Unit,
     onSingleClick: () -> Unit,
 ) {
-    ExpandContainer(
-        icon = Icons.Default.PushPin,
-        iconRotate = 45f,
-        title = "置顶的任务",
-        alignment = Alignment.Start
-    ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp),
-            verticalArrangement = Arrangement.Bottom,
+    if (todoList.isNotEmpty())
+        ExpandContainer(
+            icon = Icons.Default.PushPin,
+            iconRotate = 45f,
+            title = "置顶的任务",
+            alignment = Alignment.Start
         ) {
-            items(items = todoList, key = { it.id }) { task ->
-                SmallTodoRow(
-                    context = context,
-                    task = task,
-                    onToggle = {}
-                )
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp),
+                verticalArrangement = Arrangement.Bottom,
+            ) {
+                items(items = todoList, key = { it.id }) { task ->
+                    SmallTodoRow(
+                        context = context,
+                        task = task,
+                        onToggle = {}
+                    )
+                }
             }
         }
-    }
 }
