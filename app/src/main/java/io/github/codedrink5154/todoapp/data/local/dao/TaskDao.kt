@@ -31,6 +31,17 @@ interface TaskDao {
     )
     fun getTasksByUserId(ownerId: Int): Flow<List<TaskEntity>>
 
+    /* 查询某个用户的置顶任务 */
+    @Query(
+        """
+        SELECT * FROM tasks
+        WHERE ownerId = :ownerId AND pinned = 1
+        ORDER BY
+            deadline ASC
+        """
+    )
+    fun getPinnedTasksByUserId(ownerId: Int): Flow<List<TaskEntity>>
+
     /* 创建新的任务 */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun createNewTask(task: TaskEntity)

@@ -19,6 +19,7 @@ class ViewModelFactory<T>(
             AuthViewModel::class.java -> AuthViewModel(repository as UserRepository) as T
             TodoViewModel::class.java -> TodoViewModel(repository as TaskRepository) as T
             SettingsViewModel::class.java -> SettingsViewModel(repository as SettingsRepository) as T
+            FocusViewModel::class.java -> FocusViewModel(repository as TaskRepository) as T
 
             else -> throw IllegalArgumentException("未知的ViewModel Class")
         }

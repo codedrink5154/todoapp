@@ -15,6 +15,11 @@ class TaskRepository(
         return taskDao.getTasksByUserId(ownerId)
     }
 
+    /* 获取某个用户的置顶任务 */
+    fun getPinnedTasksByUserId(ownerId: Int): Flow<List<TaskEntity>> {
+        return taskDao.getPinnedTasksByUserId(ownerId)
+    }
+
     /* 创建新任务 */
     /* 保险起见先用可空类型 */
     suspend fun createNewTask(task: TaskEntity?) {

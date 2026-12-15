@@ -184,7 +184,13 @@ fun MainScreen(appViewModel: AppViewModel) {
                 entry<TodoList> {
                     TodoListScreen(innerPadding, appViewModel)
                 }
-                entry<Focus> { FocusScreen(innerPadding) }
+                entry<Focus> {
+                    val user by appViewModel.currentUser.collectAsStateWithLifecycle()
+                    FocusScreen(
+                        innerPadding,
+                        userId = user?.id ?: 0
+                    )
+                }
                 entry<UserPage> {
                     val user by appViewModel.currentUser.collectAsStateWithLifecycle()
                     UserScreen(

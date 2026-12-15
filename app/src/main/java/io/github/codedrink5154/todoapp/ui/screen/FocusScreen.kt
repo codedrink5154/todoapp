@@ -49,18 +49,30 @@ import androidx.compose.runtime.isTraceInProgress
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
+import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.viewmodel.FocusViewModel
 import io.github.codedrink5154.todoapp.viewmodel.TimerStatus
+import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
 
 @ExperimentalMaterial3Api
 @Composable
-fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewModel()) {
+fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
+
+    // 创建ViewModel
+    val context = LocalContext.current
+    val database = DatabaseProvider.getDatabase(context)
+    val repository = TaskRepository(taskDao = database.taskDao())
+    val factory = ViewModelFactory(repository)
+    val viewModel: FocusViewModel = viewModel(factory = factory)
+
     // 收集状态流
     var focusTimeState = viewModel.focusTimerState.collectAsStateWithLifecycle().value
     val isTicking = focusTimeState.status
@@ -70,6 +82,7 @@ fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewMod
     val targetTime by viewModel.targetTime.collectAsStateWithLifecycle()
     val countdownTime by viewModel.countdownTime.collectAsStateWithLifecycle()
     val countdownTimeEditing by viewModel.countdownTimeEditing.collectAsStateWithLifecycle()
+    val todoList by viewModel.todoList.collectAsStateWithLifecycle()
 
     /* 设置时分秒 */
     var hours: Long = 0
@@ -150,23 +163,28 @@ fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewMod
                 1 -> "工作"
                 else -> "剩余"
             }
+            /* 工作/休息 状态 */
             Text(
                 text = indicate,
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.secondary,
             )
+            /* 剩余时间 */
             Text(
                 text = remainTimeStr,
                 color = MaterialTheme.colorScheme.primary,
                 fontSize = 48.sp
             )
+            /* 目标时间 */
             Text(
                 text = "目标: $targetTime min",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
             Spacer(Modifier.height(15.dp))
+            /* 计时器控制 */
             TimeControlButtonRow()
+            /* 进度条 */
             LinearProgressIndicatorSample()
         }
         /* 模式选择 */
@@ -189,6 +207,7 @@ fun FocusScreen(innerPadding: PaddingValues, viewModel: FocusViewModel = viewMod
     }
 }
 
+/** 进度条 **/
 @ExperimentalMaterial3Api
 @Composable
 fun LinearProgressIndicatorSample(viewModel: FocusViewModel = viewModel()) {
