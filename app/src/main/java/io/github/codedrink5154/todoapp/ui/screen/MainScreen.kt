@@ -89,7 +89,7 @@ fun MainScreen(appViewModel: AppViewModel) {
     val requestNotificationPermission =
         NotificationPermission.rememberNotificationPermissionLauncher()
 
-    // EA stands fro Exact Alarm; 这个是请求精确闹钟权限的弹窗
+    // EA stands for Exact Alarm; 这个是请求精确闹钟权限的弹窗
     var permissionDialogEAOpen by rememberSaveable { mutableStateOf(false) }
     // N stands for Notification; 这个是请求通知权限的弹窗
     var permissionDialogNOpen by rememberSaveable { mutableStateOf(false) }
