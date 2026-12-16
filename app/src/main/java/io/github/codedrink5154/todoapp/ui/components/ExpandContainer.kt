@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,7 +55,12 @@ fun ExpandContainer(
 
         /* 可点击的标题栏 */
         Surface(
-            modifier = Modifier.clickable { expanded = !expanded },
+            modifier = Modifier.clickable(
+                interactionSource = null,
+                indication = null
+            ) {
+                expanded = !expanded
+            },
             shape = MaterialTheme.shapes.small,
         ) {
             Row(
