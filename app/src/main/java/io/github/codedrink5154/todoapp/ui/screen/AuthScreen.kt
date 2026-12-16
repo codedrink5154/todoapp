@@ -197,7 +197,7 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
                             )
                             Text(
                                 modifier =
-                                    Modifier.clickable(onClick = { viewModel.switchRegisterState() }),
+                                    Modifier.clickable(onClick = { if (!isLoading) viewModel.switchRegisterState() }),
                                 text = "注册",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
@@ -251,7 +251,7 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
                             Text(
                                 modifier =
                                     Modifier.clickable(
-                                        onClick = { viewModel.switchRegisterState() }
+                                        onClick = { if (!isLoading) viewModel.switchRegisterState() }
                                     ),
                                 text = "登录",
                                 style = MaterialTheme.typography.bodySmall,

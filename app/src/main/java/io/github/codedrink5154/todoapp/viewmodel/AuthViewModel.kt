@@ -66,6 +66,8 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
                 val success = repository.register(accountName.trim(), password)
                 _registerSuccess.value = success
             } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 _registerSuccess.value = false
             } finally {
                 _isLoading.value = false
@@ -85,6 +87,8 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
                 // 登录失败-> null
                 _loginSuccess.value = user != null
             } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 _loginSuccess.value = false
             } finally {
                 _isLoading.value = false
