@@ -3,6 +3,7 @@ package io.github.codedrink5154.todoapp.ui.screen
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
@@ -378,6 +379,11 @@ fun TaskListColumn(
             ) {
                 items(items = todoList, key = { it.id }) { task ->
                     SmallTodoRow(
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = spring(),
+                            fadeOutSpec = spring(),
+                            placementSpec = spring(),
+                        ),
                         context = context,
                         task = task,
                         onToggle = onToggle

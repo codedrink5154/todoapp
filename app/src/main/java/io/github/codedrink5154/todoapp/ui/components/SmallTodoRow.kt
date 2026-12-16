@@ -43,12 +43,13 @@ import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 
 @Composable
 fun SmallTodoRow(
+    modifier: Modifier,
     context: Context,
     task: TaskEntity,
     onToggle: (Int) -> Unit,
 ) {
     Surface(
-        modifier = Modifier.padding(vertical = 3.dp).fillMaxWidth(),
+        modifier = modifier.padding(vertical = 3.dp).fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
