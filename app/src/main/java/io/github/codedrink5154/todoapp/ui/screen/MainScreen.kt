@@ -179,7 +179,10 @@ fun MainScreen(appViewModel: AppViewModel) {
                 entry<Auth> {
                     AuthScreen(
                         innerPadding,
-                        onLoginSuccess = { name -> appViewModel.refreshCurrentUser(name) })
+                        onLoginSuccess = { user ->
+                            appViewModel.setCurrentUser(user)
+                            BackStack.switchTab(TodoList)
+                        })
                 }
                 entry<TodoList> {
                     TodoListScreen(innerPadding, appViewModel)

@@ -83,12 +83,10 @@ class AppViewModel(
         Log.d("AppViewModel", "保存的用户id: ${_currentUser.value?.id}")
     }
 
-    /* 自动刷新当前用户,并写入登录凭据 */
-    fun refreshCurrentUser(username: String) {
-        viewModelScope.launch {
-            _currentUser.value = userRepository.getUserByName(username)
-            storeSession()
-        }
+    /* 登录成功后直接写入当前用户,并保存登录凭据 */
+    fun setCurrentUser(user: UserEntity) {
+        _currentUser.value = user
+        storeSession()
     }
 
     /* 更新当前用户的昵称 */

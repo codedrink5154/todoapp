@@ -2,6 +2,7 @@ package io.github.codedrink5154.todoapp.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.UserRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,10 +28,12 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
     /* 登录注册相关 */
     private val _isLoading = MutableStateFlow(false)
     private val _loginSuccess = MutableStateFlow<Boolean?>(null)
+    private val _loggedInUser = MutableStateFlow<UserEntity?>(null)
     private val _registerSuccess = MutableStateFlow<Boolean?>(null)
 
     val isLoading = _isLoading.asStateFlow()
     val loginSuccess = _loginSuccess.asStateFlow()
+    val loggedInUser = _loggedInUser.asStateFlow()
     val registerSuccess = _registerSuccess.asStateFlow()
 
 
@@ -53,6 +56,7 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
     /* 登录,注册后清除成功的状态，避免自动登录 */
     fun clearSuccessState() {
         _loginSuccess.value = null
+        _loggedInUser.value = null
         _registerSuccess.value = null
     }
 
@@ -81,14 +85,17 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
             _loginSuccess.value = null
+            _loggedInUser.value = null
             try {
-                var user = repository.login(accountName.trim(), password)
+                val user = repository.login(accountName.trim(), password)
                 // 登录成功-> UserEntity
                 // 登录失败-> null
+                _loggedInUser.value = user
                 _loginSuccess.value = user != null
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                _loggedInUser.value = null
                 _loginSuccess.value = false
             } finally {
                 _isLoading.value = false

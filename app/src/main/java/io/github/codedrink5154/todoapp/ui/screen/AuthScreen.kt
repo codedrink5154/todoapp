@@ -32,14 +32,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
+import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.UserRepository
-import io.github.codedrink5154.todoapp.navigation.BackStack
-import io.github.codedrink5154.todoapp.navigation.TodoList
 import io.github.codedrink5154.todoapp.viewmodel.AuthViewModel
 import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
 
 @Composable
-fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
+fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (UserEntity) -> Unit) {
     // 获取context
     val context = LocalContext.current
 
@@ -72,10 +71,11 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (String) -> Unit) {
     // 观察登录结果，因为结果的返回是异步的
     LaunchedEffect(loginSuccess) {
         if (loginSuccess == true) {
-            viewModel.updatePassword("")
-            onLoginSuccess(userName.trim())
-            BackStack.switchTab(TodoList)
-            Toast.makeText(context, "登录成功", Toast.LENGTH_SHORT).show()
+            viewModel.loggedInUser.value?.let { user ->
+                viewModel.updatePassword("")
+                onLoginSuccess(user)
+                Toast.makeText(context, "登录成功", Toast.LENGTH_SHORT).show()
+            }
         } else if (loginSuccess == false) {
             Toast.makeText(context, "账户名称或密码错误", Toast.LENGTH_SHORT)
                 .show()
