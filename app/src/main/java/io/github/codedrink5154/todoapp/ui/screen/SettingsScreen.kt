@@ -105,7 +105,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 title = "动态取色",
                 description = "根据壁纸自动选取应用配色",
                 checked = enableDynamicColor,
-                updateSwitchState = { viewModel.setDynamicColor(!enableDynamicColor) },
+                updateSwitchState = { viewModel.setDynamicColor(context.applicationContext, !enableDynamicColor) },
                 enabled = true
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
@@ -114,7 +114,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 title = "深色模式",
                 choices = themeChoices.map { DarkMode.getKey(it) },
                 selected = selected,
-                updateSelected = { viewModel.setDarkMode(themeChoices[it]) }
+                updateSelected = { viewModel.setDarkMode(context.applicationContext, themeChoices[it]) }
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             SwitchRow(
@@ -122,7 +122,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 title = "AMOLED模式",
                 description = "在深色模式下使用纯黑背景",
                 checked = amoledMode,
-                updateSwitchState = { viewModel.setAmoledMode(!amoledMode) },
+                updateSwitchState = { viewModel.setAmoledMode(context.applicationContext, !amoledMode) },
                 enabled = true
             )
         }

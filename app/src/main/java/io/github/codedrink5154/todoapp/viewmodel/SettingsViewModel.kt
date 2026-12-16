@@ -1,5 +1,7 @@
 package io.github.codedrink5154.todoapp.viewmodel
 
+import android.content.Context
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
@@ -36,9 +38,10 @@ class SettingsViewModel(
         initialValue = true,
     )
 
-    fun setDynamicColor(value: Boolean) {
+    fun setDynamicColor(context: Context, value: Boolean) {
         viewModelScope.launch {
-            repo.setDynamicColor(value)
+            val res = repo.setDynamicColor(value)
+            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -49,9 +52,10 @@ class SettingsViewModel(
         initialValue = DarkMode.FOLLOW_SYSTEM,
     )
 
-    fun setDarkMode(newSelection: DarkMode) {
+    fun setDarkMode(context: Context, newSelection: DarkMode) {
         viewModelScope.launch {
-            repo.setDarkMode(newSelection)
+            val res = repo.setDarkMode(newSelection)
+            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -62,9 +66,10 @@ class SettingsViewModel(
         initialValue = false,
     )
 
-    fun setAmoledMode(value: Boolean) {
+    fun setAmoledMode(context: Context, value: Boolean) {
         viewModelScope.launch {
-            repo.setAmoledMode(value)
+            val res = repo.setAmoledMode(value)
+            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
         }
     }
 
