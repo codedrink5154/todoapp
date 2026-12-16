@@ -67,7 +67,7 @@ fun ExpandContainer(
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp)
+                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 12.dp)
             ) {
 
                 Row(
