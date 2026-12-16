@@ -1,15 +1,11 @@
 package io.github.codedrink5154.todoapp.viewmodel
 
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
-import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.UserRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -62,6 +58,7 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
 
     // 注册新的用户
     fun registerNewAccount(accountName: String, password: String) {
+        if (_isLoading.value) return
         viewModelScope.launch {
             _isLoading.value = true
             _registerSuccess.value = null
@@ -78,6 +75,7 @@ class AuthViewModel(private val repository: UserRepository) : ViewModel() {
 
     // 登录
     fun tryLogin(accountName: String, password: String) {
+        if (_isLoading.value) return
         viewModelScope.launch {
             _isLoading.value = true
             _loginSuccess.value = null

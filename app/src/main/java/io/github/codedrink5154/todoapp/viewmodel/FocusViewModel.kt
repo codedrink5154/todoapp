@@ -80,7 +80,7 @@ class FocusViewModel(
             initialValue = emptyList()
         )
 
-    /** 此方法从TodoViewModel复制，但是略有修改：保留置顶状态 **/
+    /** 此方法从TodoViewModel复制 **/
     @OptIn(ExperimentalMaterial3Api::class)
     fun toggleDone(context: Context, id: Int) {
         val index = todoList.value.indexOfFirst { it.id == id }
