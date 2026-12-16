@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ExpandContainer(
+    modifier: Modifier,
     icon: ImageVector,
     iconRotate: Float,
     title: String,
@@ -55,7 +56,7 @@ fun ExpandContainer(
 
         /* 可点击的标题栏 */
         Surface(
-            modifier = Modifier.clickable(
+            modifier = modifier.clickable(
                 interactionSource = null,
                 indication = null
             ) {

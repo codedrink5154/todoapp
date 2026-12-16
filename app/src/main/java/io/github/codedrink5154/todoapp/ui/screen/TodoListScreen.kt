@@ -99,10 +99,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sun.java.swing.plaf.motif.MotifTreeUI
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import io.github.codedrink5154.todoapp.ui.components.ExpandContainer
 import io.github.codedrink5154.todoapp.ui.components.SearchFiled
 import io.github.codedrink5154.todoapp.ui.components.SmallLabel
 import io.github.codedrink5154.todoapp.utils.combineUtcDateAndLocalTime
@@ -160,10 +162,17 @@ fun TodoListScreen(
     val filteredTodoList = remember(todoList, searchQuery) {
         val query = searchQuery.trim()
         todoList.filter {
-            query.isBlank() || (it.title + (it.category ?: "") + (it.description)).contains(
+            !it.done && (query.isBlank() || (it.title + (it.category ?: "") + (it.description)).contains(
                 query,
                 ignoreCase = true
-            )
+            ))
+        }
+    }
+
+    /* 已经完成的任务 */
+    val doneTask = remember(todoList) {
+        todoList.filter {
+            it.done
         }
     }
 
@@ -281,6 +290,57 @@ fun TodoListScreen(
                     }
                 }
             }
+
+            /* 折叠已经完成的任务 */
+            if (doneTask.isNotEmpty())
+                ExpandContainer(
+                    modifier = Modifier.padding(horizontal = 80.dp),
+                    icon = Icons.Default.CheckCircle,
+                    iconRotate = 0f,
+                    title = "已完成的任务",
+                    alignment = Alignment.Start
+                ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 270.dp)
+                            .weight(1f),
+                        contentPadding = PaddingValues(
+                            start = 8.dp,
+                            end = 8.dp,
+                            top = 4.dp,
+                            bottom = 96.dp,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(items = doneTask, key = { it.id }) { task ->
+                            val selected = selectedTasks.contains(task.id)
+                            MediumTodoRow(
+                                context = context,
+                                modifier = Modifier.animateItem(
+                                    fadeInSpec = spring(),
+                                    fadeOutSpec = spring(),
+                                    placementSpec = spring(),
+                                ),
+                                task = task,
+                                onToggle = {
+                                    if (!visualMode)
+                                        todoViewModel.toggleDone(context, task.id)
+                                },
+                                onSingleClick = {
+                                    if (visualMode)
+                                        todoViewModel.selectOrUnselectTask(task.id)
+                                    else todoViewModel.editTask(task.id)
+                                },
+                                onLongClick = { todoViewModel.togglePinTask(task.id) },
+                                selected = selected,
+                                pinned = task.pinned,
+                            )
+                        }
+
+                    }
+
+                }
         }
 
         // FAB使用的颜色

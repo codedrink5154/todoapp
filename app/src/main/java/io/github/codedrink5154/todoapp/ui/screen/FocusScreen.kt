@@ -220,6 +220,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
         }
 
         ExpandContainer(
+            modifier = Modifier,
             icon = Icons.Default.ToggleOn,
             iconRotate = 0f,
             title = "切换模式",
@@ -368,6 +369,7 @@ fun TaskListColumn(
 ) {
     if (todoList.isNotEmpty())
         ExpandContainer(
+            modifier = Modifier,
             icon = Icons.Default.PushPin,
             iconRotate = 45f,
             title = "置顶的任务",
