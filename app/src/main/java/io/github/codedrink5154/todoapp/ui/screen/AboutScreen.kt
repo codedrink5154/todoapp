@@ -46,6 +46,7 @@ fun AppIcon() {
 @Composable
 fun AboutScreen(innerPadding: PaddingValues) {
     val context = LocalContext.current
+    val versionName = "0.1.4"
     Column(
         modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -60,7 +61,7 @@ fun AboutScreen(innerPadding: PaddingValues) {
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "版本 0.1.3",
+            text = "版本 $versionName",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.secondary,
         )
