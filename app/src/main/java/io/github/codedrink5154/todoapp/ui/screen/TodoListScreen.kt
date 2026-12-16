@@ -99,7 +99,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.sun.java.swing.plaf.motif.MotifTreeUI
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
@@ -260,7 +259,7 @@ fun TodoListScreen(
                         start = 8.dp,
                         end = 8.dp,
                         top = 4.dp,
-                        bottom = 96.dp,
+                        bottom = 8.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -303,13 +302,12 @@ fun TodoListScreen(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 270.dp)
-                            .weight(1f),
+                            .heightIn(max = 270.dp),
                         contentPadding = PaddingValues(
                             start = 8.dp,
                             end = 8.dp,
                             top = 4.dp,
-                            bottom = 96.dp,
+                            bottom = 8.dp,
                         ),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
