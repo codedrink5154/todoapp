@@ -111,4 +111,19 @@ class SettingsRepository(
             it[KEY_HIDE_GOAL_IN_FOCUS] = value
         }
 
+    /* “专注”页面自动展开任务 */
+    val KEY_EXPAND_TASKS_IN_FOCUS = booleanPreferencesKey("expand_tasks_in_focus")
+
+    // 读取
+    val expandTasksFlow: Flow<Boolean> =
+        context.dataStore.data.map {
+            it[KEY_EXPAND_TASKS_IN_FOCUS] ?: false
+        }
+
+    // 写入
+    suspend fun setExpand(value: Boolean): Boolean =
+        safeEdit {
+            it[KEY_EXPAND_TASKS_IN_FOCUS] = value
+        }
+
 }

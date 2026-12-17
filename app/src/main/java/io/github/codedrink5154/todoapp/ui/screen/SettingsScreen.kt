@@ -22,12 +22,16 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Details
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Task
+import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
@@ -79,6 +83,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
     val darkMode: DarkMode by viewModel.darkMode.collectAsStateWithLifecycle()
     val amoledMode: Boolean by viewModel.amoledMode.collectAsStateWithLifecycle()
     val hideGoal: Boolean by viewModel.hideGoal.collectAsStateWithLifecycle()
+    val expandTasks by viewModel.expandTasks.collectAsStateWithLifecycle()
     val enableAutoLogin by viewModel.enableAutoLogin.collectAsStateWithLifecycle()
     val enableTaskDescription by viewModel.enableTaskDescription.collectAsStateWithLifecycle()
     val enablePermissionRequest by viewModel.enablePermissionRequest.collectAsStateWithLifecycle()
@@ -143,9 +148,18 @@ fun SettingScreen(innerPadding: PaddingValues) {
             SwitchRow(
                 icon = Icons.Default.VisibilityOff,
                 title = "隐藏目标",
-                description = "",
+                description = "不再显示目标",
                 checked = hideGoal,
                 updateSwitchState = { viewModel.setHideGoal(context.applicationContext, !hideGoal) },
+                enabled = true
+            )
+            HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
+            SwitchRow(
+                icon = Icons.Default.Details,
+                title = "自动展开置顶任务",
+                description = "如果有置顶任务的话",
+                checked = expandTasks,
+                updateSwitchState = { viewModel.setExpandTasks(context.applicationContext, !expandTasks) },
                 enabled = true
             )
 

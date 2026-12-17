@@ -89,6 +89,20 @@ class SettingsViewModel(
         }
     }
 
+    /* 自动展开任务列表 */
+    val expandTasks = repo.expandTasksFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false,
+    )
+
+    fun setExpandTasks(context: Context, value: Boolean) {
+        viewModelScope.launch {
+            val res = repo.setExpand(value)
+            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     // --行为设置--
     //
     /* 自动登录 */
