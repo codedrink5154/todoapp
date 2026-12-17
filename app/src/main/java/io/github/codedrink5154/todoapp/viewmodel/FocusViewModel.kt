@@ -5,6 +5,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
+import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.notification.NotificationHelper
 import io.github.codedrink5154.todoapp.utils.NotificationPermission
@@ -38,7 +39,8 @@ data class FocusTimerState(
 )
 
 class FocusViewModel(
-    private val repo: TaskRepository
+    private val repo: TaskRepository,
+    private val settingRepo: SettingsRepository
 ) : ViewModel() {
 
     companion object {
@@ -46,6 +48,13 @@ class FocusViewModel(
         const val MIN_COUNTDOWN_MINUTES = 1
         const val MAX_COUNTDOWN_MINUTES = 1440
     }
+
+    /* 获取设置 */
+    val hideGoal = settingRepo.hideGoalFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
 
     /* 当前使用的用户ID */
     private var userId = MutableStateFlow(0)
@@ -182,7 +191,7 @@ class FocusViewModel(
         timerJob?.cancel()
 
         // 创建协程环境并启动协程
-        timerJob = viewModelScope.launch {
+        timerJob = viewModelScope.launch @androidx.annotation.RequiresPermission(android.Manifest.permission.POST_NOTIFICATIONS) {
             while (true) {
                 // 计算剩余时间
                 val remaining = (

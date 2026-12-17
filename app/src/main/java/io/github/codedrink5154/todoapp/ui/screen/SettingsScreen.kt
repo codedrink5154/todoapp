@@ -71,7 +71,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
     /* 创建viewModel */
     val context = LocalContext.current
     val repository = SettingsRepository(context)
-    val factory = ViewModelFactory(repository, settingRepo = repository)
+    val factory = ViewModelFactory(repository)
     val viewModel: SettingsViewModel = viewModel(factory = factory)
 
     /* 订阅ViewModel状态 */

@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
+import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.ui.components.ExpandContainer
 import io.github.codedrink5154.todoapp.ui.components.SmallLabel
@@ -73,7 +74,8 @@ import io.github.codedrink5154.todoapp.ui.components.SmallTodoRow
 import io.github.codedrink5154.todoapp.utils.keepScreenOn
 import io.github.codedrink5154.todoapp.viewmodel.FocusViewModel
 import io.github.codedrink5154.todoapp.viewmodel.TimerStatus
-import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
+import io.github.codedrink5154.todoapp.viewmodel.SettingVMFactory
+
 
 @ExperimentalMaterial3Api
 @Composable
@@ -83,7 +85,8 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
     val context = LocalContext.current
     val database = DatabaseProvider.getDatabase(context)
     val repository = TaskRepository(taskDao = database.taskDao())
-    val factory = ViewModelFactory(repository)
+    val settingRepo = SettingsRepository(context.applicationContext)
+    val factory = SettingVMFactory(repository, settingRepo)
     val viewModel: FocusViewModel = viewModel(factory = factory)
 
     // 创建ApplicationContext给计时器使用
@@ -106,6 +109,9 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
     val todoList by viewModel.todoList.collectAsStateWithLifecycle()
     val focusGoal by viewModel.focusGoal.collectAsStateWithLifecycle()
     val effectiveGoal = focusGoal.trim()
+
+    // 设置项
+    val hideGoal by viewModel.hideGoal.collectAsStateWithLifecycle()
 
     /* 设置时分秒 */
     var hours: Long = 0
@@ -225,7 +231,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
 
             /* 专注目标 */
             AnimatedVisibility(
-                visible = effectiveGoal.isNotEmpty(),
+                visible = effectiveGoal.isNotEmpty() && !hideGoal,
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {
@@ -265,40 +271,41 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             textAlign = TextAlign.Center
         )
         /* 专注目标 */
-        ExpandContainer(
-            modifier = Modifier,
-            icon = Icons.Default.Flag,
-            iconRotate = 0f,
-            title = "设置目标",
-            alignment = Alignment.Start
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
+        if (!hideGoal)
+            ExpandContainer(
+                modifier = Modifier,
+                icon = Icons.Default.Flag,
+                iconRotate = 0f,
+                title = "设置目标",
+                alignment = Alignment.Start
             ) {
-                TextField(
-                    value = focusGoal,
-                    onValueChange = viewModel::updateFocusGoal,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(
-                            text = "你的目标是？",
-                            color = MaterialTheme.colorScheme.secondary,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    },
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.large,
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                ) {
+                    TextField(
+                        value = focusGoal,
+                        onValueChange = viewModel::updateFocusGoal,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text(
+                                text = "你的目标是？",
+                                color = MaterialTheme.colorScheme.secondary,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.large,
+                        colors = TextFieldDefaults.colors(
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ),
+                    )
+                }
             }
-        }
 
         /* 模式选择 */
         ExpandContainer(

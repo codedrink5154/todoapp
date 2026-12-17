@@ -19,7 +19,24 @@ class ViewModelFactory<T>(
             AuthViewModel::class.java -> AuthViewModel(repository as UserRepository) as T
             TodoViewModel::class.java -> TodoViewModel(repository as TaskRepository) as T
             SettingsViewModel::class.java -> SettingsViewModel(repository as SettingsRepository) as T
-            FocusViewModel::class.java -> FocusViewModel(repository as TaskRepository) as T
+
+            else -> throw IllegalArgumentException("未知的ViewModel Class")
+        }
+    }
+}
+
+/* 带有设置repo的工厂 */
+class SettingVMFactory<T>(
+    private val repository: T,
+    private val settingRepo: SettingsRepository,
+) : ViewModelProvider.Factory {
+
+    // 泛型约束
+    override fun <T : ViewModel> create(
+        modelClass: Class<T>
+    ): T {
+        return when (modelClass) {
+            FocusViewModel::class.java -> FocusViewModel(repository as TaskRepository, settingRepo) as T
 
             else -> throw IllegalArgumentException("未知的ViewModel Class")
         }
