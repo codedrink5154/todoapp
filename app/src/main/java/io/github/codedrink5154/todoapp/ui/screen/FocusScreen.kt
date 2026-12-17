@@ -112,6 +112,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
 
     // 设置项
     val hideGoal by viewModel.hideGoal.collectAsStateWithLifecycle()
+    val expandTasks by viewModel.expandTasks.collectAsStateWithLifecycle()
 
     /* 设置时分秒 */
     var hours: Long = 0
@@ -338,7 +339,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
         /* 置顶任务列表 */
         TaskListColumn(
             todoList = todoList,
-            expanded = false,
+            expanded = expandTasks,
             context = context,
             onToggle = { id -> viewModel.toggleDone(context, id) },
         )

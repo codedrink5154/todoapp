@@ -56,6 +56,12 @@ class FocusViewModel(
         initialValue = false
     )
 
+    val expandTasks = settingRepo.expandTasksFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
     /* 当前使用的用户ID */
     private var userId = MutableStateFlow(0)
 
@@ -191,69 +197,70 @@ class FocusViewModel(
         timerJob?.cancel()
 
         // 创建协程环境并启动协程
-        timerJob = viewModelScope.launch @androidx.annotation.RequiresPermission(android.Manifest.permission.POST_NOTIFICATIONS) {
-            while (true) {
-                // 计算剩余时间
-                val remaining = (
-                        endTimeMillis - System.currentTimeMillis()
-                        ).coerceAtLeast(0L)
+        timerJob =
+            viewModelScope.launch @androidx.annotation.RequiresPermission(android.Manifest.permission.POST_NOTIFICATIONS) {
+                while (true) {
+                    // 计算剩余时间
+                    val remaining = (
+                            endTimeMillis - System.currentTimeMillis()
+                            ).coerceAtLeast(0L)
 
-                _focusTimerState.update {
-                    it.copy(remainingTime = remaining)
-                }
+                    _focusTimerState.update {
+                        it.copy(remainingTime = remaining)
+                    }
 
-                // 截止时停止
-                if (remaining == 0L) {
-                    if (_selectedMode.value == 1) {
-                        // 倒计时模式
-                        if (NotificationPermission.hasPermission(context))
-                            NotificationHelper(context).showNotification(
-                                channelId = NotificationHelper.FOCUS_REMIND,
-                                id = 1,
-                                title = "计时器结束！",
-                                content = "想必你一定专心学习了很久",
-                                context = context,
-                            )
-                        // 如果是倒计时模式，就直接停止
-                        _focusTimerState.update {
-                            it.copy(
-                                remainingTime = it.totalDuration,
-                                status = TimerStatus.STOP,
-                            )
-                        }
-                        break
-                    } else {
-                        // 如果是番茄钟模式，则需要更新目标时间
-                        // 不退出协程，只更新计时状态
-                        val nextIsWorking = !_focusTimerState.value.isWorking
-                        val nextMinutes = if (nextIsWorking) 25 else 5
-                        val nextDuration = nextMinutes * 60_000L
+                    // 截止时停止
+                    if (remaining == 0L) {
+                        if (_selectedMode.value == 1) {
+                            // 倒计时模式
+                            if (NotificationPermission.hasPermission(context))
+                                NotificationHelper(context).showNotification(
+                                    channelId = NotificationHelper.FOCUS_REMIND,
+                                    id = 1,
+                                    title = "计时器结束！",
+                                    content = "想必你一定专心学习了很久",
+                                    context = context,
+                                )
+                            // 如果是倒计时模式，就直接停止
+                            _focusTimerState.update {
+                                it.copy(
+                                    remainingTime = it.totalDuration,
+                                    status = TimerStatus.STOP,
+                                )
+                            }
+                            break
+                        } else {
+                            // 如果是番茄钟模式，则需要更新目标时间
+                            // 不退出协程，只更新计时状态
+                            val nextIsWorking = !_focusTimerState.value.isWorking
+                            val nextMinutes = if (nextIsWorking) 25 else 5
+                            val nextDuration = nextMinutes * 60_000L
 
-                        if (NotificationPermission.hasPermission(context))
-                            NotificationHelper(context).showNotification(
-                                channelId = NotificationHelper.FOCUS_REMIND,
-                                id = 1,
-                                title = if (nextIsWorking) "要开始工作了！" else "休息时间到！",
-                                content = if (nextIsWorking) "请放下手机开始专注吧" else "养精蓄锐",
-                                context = context,
-                            )
+                            if (NotificationPermission.hasPermission(context))
+                                NotificationHelper(context).showNotification(
+                                    channelId = NotificationHelper.FOCUS_REMIND,
+                                    id = 1,
+                                    title = if (nextIsWorking) "要开始工作了！" else "休息时间到！",
+                                    content = if (nextIsWorking) "请放下手机开始专注吧" else "养精蓄锐",
+                                    context = context,
+                                )
 
-                        _targetTime.value = nextMinutes
-                        endTimeMillis = System.currentTimeMillis() + nextDuration
-                        _focusTimerState.update {
-                            it.copy(
-                                isWorking = nextIsWorking,
-                                remainingTime = nextDuration,
-                                totalDuration = nextDuration,
-                                status = TimerStatus.RUNNING,
-                            )
+                            _targetTime.value = nextMinutes
+                            endTimeMillis = System.currentTimeMillis() + nextDuration
+                            _focusTimerState.update {
+                                it.copy(
+                                    isWorking = nextIsWorking,
+                                    remainingTime = nextDuration,
+                                    totalDuration = nextDuration,
+                                    status = TimerStatus.RUNNING,
+                                )
+                            }
                         }
                     }
-                }
 
-                delay(250.milliseconds)
+                    delay(250.milliseconds)
+                }
             }
-        }
     }
 
     /* 暂停计时器 */
