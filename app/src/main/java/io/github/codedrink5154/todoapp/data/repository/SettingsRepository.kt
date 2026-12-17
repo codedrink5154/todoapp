@@ -86,7 +86,7 @@ class SettingsRepository(
 
     // 读取
     val amoledModeFlow: Flow<Boolean> =
-        context.dataStore.data.map {
+        safeData.map {
             it[KEY_AMOLED_MODE] ?: false
         }
 
@@ -101,7 +101,7 @@ class SettingsRepository(
 
     // 读取
     val hideGoalFlow: Flow<Boolean> =
-        context.dataStore.data.map {
+        safeData.map {
             it[KEY_HIDE_GOAL_IN_FOCUS] ?: false
         }
 
@@ -116,7 +116,7 @@ class SettingsRepository(
 
     // 读取
     val expandTasksFlow: Flow<Boolean> =
-        context.dataStore.data.map {
+        safeData.map {
             it[KEY_EXPAND_TASKS_IN_FOCUS] ?: false
         }
 
