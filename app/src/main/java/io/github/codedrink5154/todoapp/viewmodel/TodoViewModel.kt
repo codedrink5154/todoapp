@@ -221,7 +221,7 @@ class TodoViewModel(
         _category.value = todoList.value[index].category
         _deadline.value = todoList.value[index].deadline
         _remind.value = todoList.value[index].remind
-        _remindSet = true
+        _remindSet = todoList.value[index].deadline != null || todoList.value[index].remind != null
         openEditor()
     }
 
@@ -292,7 +292,9 @@ class TodoViewModel(
         // 先保存检查结果，再修改_deadline.value
         val wasNull = _deadline.value == null
         _deadline.value = value
-        if (wasNull && value != null && !_remindSet) {
+        if (value == null) {
+            _remind.value = null
+        } else if (wasNull && !_remindSet) {
             _remind.value = 0
         }
     }
