@@ -142,6 +142,9 @@ class TodoViewModel(
     private val _remind = MutableStateFlow<Int?>(null)
     val remind: StateFlow<Int?> = _remind.asStateFlow()
 
+    /* 用户是否已显式选择过提醒设置 */
+    private var _remindSet = false
+
     /* 创建一个新任务，将其加入到列表中 */
     /* 该函数仅能被任务编辑器调用 */
     fun addNewTask() {
@@ -194,6 +197,7 @@ class TodoViewModel(
         _deadline.value = null
         _category.value = null
         _remind.value = null
+        _remindSet = false
     }
 
     /* 添加任务 */
@@ -217,6 +221,7 @@ class TodoViewModel(
         _category.value = todoList.value[index].category
         _deadline.value = todoList.value[index].deadline
         _remind.value = todoList.value[index].remind
+        _remindSet = true
         openEditor()
     }
 
@@ -284,7 +289,12 @@ class TodoViewModel(
     }
 
     fun updateDeadline(value: Long?) {
+        // 先保存检查结果，再修改_deadline.value
+        val wasNull = _deadline.value == null
         _deadline.value = value
+        if (wasNull && value != null && !_remindSet) {
+            _remind.value = 0
+        }
     }
 
     fun updateCategory(value: String?) {
@@ -292,6 +302,7 @@ class TodoViewModel(
     }
 
     fun updateRemind(value: Int?) {
+        _remindSet = true
         _remind.value = value
     }
 }
