@@ -5,9 +5,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -291,7 +293,11 @@ fun TodoListScreen(
             }
 
             /* 折叠已经完成的任务 */
-            if (doneTask.isNotEmpty())
+            AnimatedVisibility(
+                visible = doneTask.isNotEmpty(),
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
                 ExpandContainer(
                     modifier = Modifier.padding(horizontal = 80.dp),
                     icon = Icons.Default.CheckCircle,
@@ -335,10 +341,9 @@ fun TodoListScreen(
                                 pinned = task.pinned,
                             )
                         }
-
                     }
-
                 }
+            }
         }
 
         // FAB使用的颜色
@@ -470,6 +475,14 @@ private fun MediumTodoRow(
     val timeContainerColor = if (selected) MaterialTheme.colorScheme.tertiaryContainer
     else if (timeColor == MaterialTheme.colorScheme.onErrorContainer) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
 
+    val surfaceColor by animateColorAsState(
+        targetValue = when {
+            selected -> MaterialTheme.colorScheme.primaryContainer
+            pinned -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
+        }
+    )
+
     Surface(
         modifier = modifier.fillMaxWidth().combinedClickable(
             onClick = onSingleClick,
@@ -478,20 +491,11 @@ private fun MediumTodoRow(
             onLongClickLabel = "长按设置置顶"
         ),
         shape = MaterialTheme.shapes.large,
-        color = when {
-            selected -> MaterialTheme.colorScheme.primaryContainer
-            pinned -> MaterialTheme.colorScheme.surfaceContainerHigh
-            else -> MaterialTheme.colorScheme.surfaceContainerLow
-        },
-        border = when {
-            selected -> BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-
-
-            else -> null
-        }
+        color = surfaceColor,
+        border = if (selected) BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        ) else null
 
     ) {
         Column(
@@ -540,7 +544,7 @@ private fun MediumTodoRow(
                         // 任务标题
                         Text(
                             text = task.title,
-                            modifier = Modifier,
+                            modifier = Modifier.animateContentSize(),
                             fontWeight = if (task.done)
                                 FontWeight.Light else FontWeight.Medium,
                             style = MaterialTheme.typography.bodyLarge,
@@ -558,47 +562,73 @@ private fun MediumTodoRow(
                             overflow = TextOverflow.Ellipsis,
                         )
 
-                        if (deadlineString.isNotBlank() || task.category != null) {
-                            Spacer(Modifier.height(2.dp))
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                // 显示分类
-                                if (!task.category.isNullOrBlank())
-                                    SmallLabel(
-                                        title = "#".plus(task.category),
-                                        contentColor = if (selected) MaterialTheme.colorScheme.onTertiaryContainer else
-                                            MaterialTheme.colorScheme.onPrimaryContainer,
-                                        containerColor = if (selected) MaterialTheme.colorScheme.tertiaryContainer else
-                                            MaterialTheme.colorScheme.primaryContainer,
-                                    )
-
-                                // 显示截止时间
-                                if (deadlineString.isNotBlank())
-                                    SmallLabel(
-                                        title = deadlineString,
-                                        contentColor = timeColor,
-                                        containerColor = timeContainerColor,
-                                    )
-
-                                // 显示提醒时间
-                                if (deadlineString.isNotBlank() && task.remind != null) {
-                                    val text = when {
-                                        task.remind == 0
-                                            -> "截止时提醒"
-
-                                        task.remind % 60 == 0
-                                            -> (task.remind / 60).toString().plus("h")
-
-                                        else -> task.remind.toString().plus("m")
+                        AnimatedVisibility(
+                            visible = deadlineString.isNotBlank() || task.category != null,
+                            enter = expandVertically(
+                                expandFrom = Alignment.Top
+                            ) + fadeIn(),
+                            exit = shrinkVertically(
+                                shrinkTowards = Alignment.Top
+                            ) + fadeOut()
+                        ) {
+                            if (deadlineString.isNotBlank() || task.category != null) {
+                                Spacer(Modifier.height(2.dp))
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    // 显示分类
+                                    AnimatedVisibility(
+                                        visible = !task.category.isNullOrBlank(),
+                                        enter = expandHorizontally(expandFrom = Alignment.Start),
+                                        exit = shrinkHorizontally(shrinkTowards = Alignment.Start)
+                                    ) {
+                                        SmallLabel(
+                                            title = "#".plus(task.category),
+                                            contentColor = if (selected) MaterialTheme.colorScheme.onTertiaryContainer else
+                                                MaterialTheme.colorScheme.onPrimaryContainer,
+                                            containerColor = if (selected) MaterialTheme.colorScheme.tertiaryContainer else
+                                                MaterialTheme.colorScheme.primaryContainer,
+                                        )
                                     }
 
-                                    SmallLabel(
-                                        title = text,
-                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    )
+                                    // 显示截止时间
+                                    AnimatedVisibility(
+                                        visible = deadlineString.isNotBlank(),
+                                        enter = expandHorizontally(expandFrom = Alignment.Start),
+                                        exit = shrinkHorizontally(shrinkTowards = Alignment.Start)
+                                    ) {
+                                        SmallLabel(
+                                            title = deadlineString,
+                                            contentColor = timeColor,
+                                            containerColor = timeContainerColor,
+                                        )
+                                    }
+
+                                    // 显示提醒时间
+                                    AnimatedVisibility(
+                                        visible = deadlineString.isNotBlank() && task.remind != null,
+                                        enter = expandHorizontally(expandFrom = Alignment.Start),
+                                        exit = shrinkHorizontally(shrinkTowards = Alignment.Start)
+                                    ) {
+                                        if (task.remind != null) {
+                                            val text = when {
+                                                task.remind == 0
+                                                    -> "截止时提醒"
+
+                                                task.remind % 60 == 0
+                                                    -> (task.remind / 60).toString().plus("h")
+
+                                                else -> task.remind.toString().plus("m")
+                                            }
+
+                                            SmallLabel(
+                                                title = text,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
