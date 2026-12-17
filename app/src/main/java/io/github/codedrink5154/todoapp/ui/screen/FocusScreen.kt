@@ -145,6 +145,17 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
         onDismissRequest = { viewModel.closeEditor() },
     )
 
+    /* 格言列表 */
+    val says: List<String> = listOf(
+        "You love life? Then do not squander time, for that’s the stuff life is made of.",
+        "Procrastination is the thief of time.",
+        "时间就像海绵里的水，只要愿挤，总还是有的。",
+        "抛弃时间的人，时间也抛弃他。",
+        "逝者如斯夫，不舍昼夜。",
+        "在所有的批评家中，最伟大、最正确、最天才的是时间。"
+    )
+
+
     /* 保持屏幕常亮 */
     keepScreenOn()
 
@@ -250,6 +261,13 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             LinearProgressIndicatorSample(viewModel)
         }
 
+        /* 随机格言展示 */
+        Text(
+            modifier = Modifier.padding(vertical = 4.dp),
+            text = says.random(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.secondary
+        )
         /* 专注目标 */
         ExpandContainer(
             modifier = Modifier,
