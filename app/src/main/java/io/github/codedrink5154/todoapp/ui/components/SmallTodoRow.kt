@@ -64,6 +64,7 @@ fun SmallTodoRow(
             /* 任务标题和分类标签，放在一起 */
             Row(
                 verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
             ) {
                 // 任务标题
                 Text(
