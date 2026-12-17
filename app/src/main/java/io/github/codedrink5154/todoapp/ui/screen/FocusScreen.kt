@@ -133,7 +133,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
         "Waste time is equal to waste life.",
         "Time tries truth.",
         "Time flies.",
-        "Cherish the time. Do what you do today",
+        "Cherish the time. Do what you do today.",
         "Procrastination is the thief of time.",
         "Time is like spring,can shorten,can also be stretched.",
         "时间就像海绵里的水，只要愿挤，总还是有的。",
