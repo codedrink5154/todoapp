@@ -2,6 +2,7 @@ package io.github.codedrink5154.todoapp.ui.screen
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
@@ -76,6 +77,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -155,6 +157,11 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
         "在所有的批评家中，最伟大、最正确、最天才的是时间。"
     )
 
+    /* 选中的格言 */
+    var choosen by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(isTicking) {
+        choosen = says.random()
+    }
 
     /* 保持屏幕常亮 */
     keepScreenOn()
@@ -263,10 +270,11 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
 
         /* 随机格言展示 */
         Text(
-            modifier = Modifier.padding(vertical = 4.dp),
-            text = says.random(),
+            modifier = Modifier.padding(vertical = 4.dp).animateContentSize(),
+            text = choosen,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary
+            color = MaterialTheme.colorScheme.secondary,
+            textAlign = TextAlign.Center
         )
         /* 专注目标 */
         ExpandContainer(
