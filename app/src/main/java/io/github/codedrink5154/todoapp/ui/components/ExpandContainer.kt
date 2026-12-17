@@ -42,13 +42,14 @@ fun ExpandContainer(
     iconRotate: Float,
     title: String,
     alignment: Alignment.Horizontal,
+    initialState: Boolean,
     content: @Composable () -> Unit,
 ) {
     Column(
         modifier = Modifier.wrapContentWidth().padding(horizontal = 6.dp),
         horizontalAlignment = alignment
     ) {
-        var expanded by rememberSaveable { mutableStateOf(false) }
+        var expanded by rememberSaveable { mutableStateOf(initialState) }
 
         val rotation by animateFloatAsState(
             targetValue = if (expanded) 90f else 0f

@@ -276,6 +276,7 @@ fun TodoListScreen(
                     icon = Icons.Default.CheckCircle,
                     iconRotate = 0f,
                     title = "已完成的任务",
+                    initialState = false,
                     alignment = Alignment.Start
                 ) {
                     LazyColumn(

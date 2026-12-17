@@ -277,6 +277,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
                 icon = Icons.Default.Flag,
                 iconRotate = 0f,
                 title = "设置目标",
+                initialState = false,
                 alignment = Alignment.Start
             ) {
                 Column(
@@ -313,6 +314,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             icon = Icons.Default.ToggleOn,
             iconRotate = 0f,
             title = "切换模式",
+            initialState = false,
             alignment = Alignment.CenterHorizontally
         ) {
             SingleChoiceSegmentedButtonRow(
@@ -336,6 +338,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
         /* 置顶任务列表 */
         TaskListColumn(
             todoList = todoList,
+            expanded = false,
             context = context,
             onToggle = { id -> viewModel.toggleDone(context, id) },
         )
@@ -452,6 +455,7 @@ fun CountdownTimeEditDialog(
 @Composable
 fun TaskListColumn(
     todoList: List<TaskEntity>,
+    expanded: Boolean,
     context: Context,
     onToggle: (Int) -> Unit,
 ) {
@@ -461,6 +465,7 @@ fun TaskListColumn(
             icon = Icons.Default.PushPin,
             iconRotate = 45f,
             title = "置顶任务",
+            initialState = expanded,
             alignment = Alignment.Start
         ) {
             LazyColumn(
