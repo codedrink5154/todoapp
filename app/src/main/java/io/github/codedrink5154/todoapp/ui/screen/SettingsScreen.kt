@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MenuBook
@@ -70,13 +71,14 @@ fun SettingScreen(innerPadding: PaddingValues) {
     /* 创建viewModel */
     val context = LocalContext.current
     val repository = SettingsRepository(context)
-    val factory = ViewModelFactory(repository)
+    val factory = ViewModelFactory(repository, settingRepo = repository)
     val viewModel: SettingsViewModel = viewModel(factory = factory)
 
     /* 订阅ViewModel状态 */
     val enableDynamicColor: Boolean by viewModel.enableDynamicColor.collectAsStateWithLifecycle()
     val darkMode: DarkMode by viewModel.darkMode.collectAsStateWithLifecycle()
     val amoledMode: Boolean by viewModel.amoledMode.collectAsStateWithLifecycle()
+    val hideGoal: Boolean by viewModel.hideGoal.collectAsStateWithLifecycle()
     val enableAutoLogin by viewModel.enableAutoLogin.collectAsStateWithLifecycle()
     val enableTaskDescription by viewModel.enableTaskDescription.collectAsStateWithLifecycle()
     val enablePermissionRequest by viewModel.enablePermissionRequest.collectAsStateWithLifecycle()
@@ -125,6 +127,28 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 updateSwitchState = { viewModel.setAmoledMode(context.applicationContext, !amoledMode) },
                 enabled = true
             )
+        }
+        Text(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            text = "待办",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        Card(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            )
+        ) {
+            SwitchRow(
+                icon = Icons.Default.VisibilityOff,
+                title = "隐藏目标",
+                description = "",
+                checked = hideGoal,
+                updateSwitchState = { viewModel.setHideGoal(context.applicationContext, !hideGoal) },
+                enabled = true
+            )
+
         }
         /*
         Text(

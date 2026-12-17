@@ -96,4 +96,19 @@ class SettingsRepository(
             it[KEY_AMOLED_MODE] = value
         }
 
+    /* “专注”页面隐藏目标 */
+    val KEY_HIDE_GOAL_IN_FOCUS = booleanPreferencesKey("hide_goal_in_focus")
+
+    // 读取
+    val hideGoalFlow: Flow<Boolean> =
+        context.dataStore.data.map {
+            it[KEY_HIDE_GOAL_IN_FOCUS] ?: false
+        }
+
+    // 写入
+    suspend fun setHideGoal(value: Boolean): Boolean =
+        safeEdit {
+            it[KEY_HIDE_GOAL_IN_FOCUS] = value
+        }
+
 }

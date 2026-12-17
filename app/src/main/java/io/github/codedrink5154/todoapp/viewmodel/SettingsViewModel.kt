@@ -73,6 +73,22 @@ class SettingsViewModel(
         }
     }
 
+    // --专注页设置--
+    //
+    /* 隐藏目标 */
+    val hideGoal = repo.hideGoalFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false,
+    )
+
+    fun setHideGoal(context: Context, value: Boolean) {
+        viewModelScope.launch {
+            val res = repo.setHideGoal(value)
+            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     // --行为设置--
     //
     /* 自动登录 */
