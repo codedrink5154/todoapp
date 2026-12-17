@@ -236,12 +236,14 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {
-                Spacer(Modifier.height(6.dp))
-                SmallLabel(
-                    title = "#$effectiveGoal",
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                )
+                Column {
+                    Spacer(Modifier.height(1.dp))
+                    SmallLabel(
+                        title = "#$effectiveGoal",
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    )
+                }
             }
 
             /* 剩余时间 */
