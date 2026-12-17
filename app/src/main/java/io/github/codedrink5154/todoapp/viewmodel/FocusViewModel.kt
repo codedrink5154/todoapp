@@ -1,18 +1,14 @@
 package io.github.codedrink5154.todoapp.viewmodel
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.notification.NotificationHelper
 import io.github.codedrink5154.todoapp.utils.NotificationPermission
 import io.github.codedrink5154.todoapp.utils.syncAlarmWithTask
-import kotlinx.coroutines.Delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -24,7 +20,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.math.log
 import kotlin.time.Duration.Companion.milliseconds
 
 /* 计时器的运行状态 */
@@ -168,6 +163,7 @@ class FocusViewModel(
         _selectedMode.update { newMode }
     }
 
+
     /* 开始计时器 */
     fun startFocusTimer(context: Context) {
         val state = _focusTimerState.value
@@ -200,6 +196,7 @@ class FocusViewModel(
                 // 截止时停止
                 if (remaining == 0L) {
                     if (_selectedMode.value == 1) {
+                        // 倒计时模式
                         if (NotificationPermission.hasPermission(context))
                             NotificationHelper(context).showNotification(
                                 channelId = NotificationHelper.FOCUS_REMIND,
