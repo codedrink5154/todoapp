@@ -119,7 +119,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
             SwitchRow(
                 icon = Icons.Default.DarkMode,
-                title = "AMOLED模式",
+                title = "OLED模式",
                 description = "在深色模式下使用纯黑背景",
                 checked = amoledMode,
                 updateSwitchState = { viewModel.setAmoledMode(context.applicationContext, !amoledMode) },
