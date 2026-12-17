@@ -130,12 +130,19 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
 
     /* 格言列表 */
     val says: List<String> = listOf(
-        "You love life?\n Then do not squander time, for that’s the stuff life is made of.",
+        "Waste time is equal to waste life.",
+        "Time tries truth.",
+        "Time flies.",
+        "Cherish the time. Do what you do today",
         "Procrastination is the thief of time.",
+        "Time is like spring,can shorten,can also be stretched.",
         "时间就像海绵里的水，只要愿挤，总还是有的。",
         "抛弃时间的人，时间也抛弃他。",
         "逝者如斯夫，不舍昼夜。",
-        "在所有的批评家中，最伟大、最正确、最天才的是时间。"
+        "在所有的批评家中，最伟大、最正确、最天才的是时间。",
+        "你热爱生命吗？那么别浪费时间，因为时间是组成生命的材料。",
+        "人生苦短，若虚度年华，则短暂的人生就太长了。",
+        "只要我们能善用时间,就永远不愁时间不够用。"
     )
 
     /* 选中的格言 */
