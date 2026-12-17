@@ -5,6 +5,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -203,20 +205,27 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
                 else -> "剩余"
             }
 
-            if (effectiveGoal.isNotEmpty()) {
-                SmallLabel(
-                    title = effectiveGoal,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                )
-                Spacer(Modifier.height(4.dp))
-            }
             /* 工作/休息 状态 */
             Text(
                 text = indicate,
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.secondary,
             )
+
+            /* 专注目标 */
+            AnimatedVisibility(
+                visible = effectiveGoal.isNotEmpty(),
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Spacer(Modifier.height(6.dp))
+                SmallLabel(
+                    title = "#$effectiveGoal",
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                )
+            }
+
             /* 剩余时间 */
             Text(
                 text = remainTimeStr,
@@ -236,6 +245,42 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             LinearProgressIndicatorSample(viewModel)
         }
 
+        /* 专注目标 */
+        ExpandContainer(
+            modifier = Modifier,
+            icon = Icons.Default.Flag,
+            iconRotate = 0f,
+            title = "设置目标",
+            alignment = Alignment.Start
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+            ) {
+                TextField(
+                    value = focusGoal,
+                    onValueChange = viewModel::updateFocusGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text(
+                            text = "你的目标是？",
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.large,
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    ),
+                )
+            }
+        }
+
+        /* 模式选择 */
         ExpandContainer(
             modifier = Modifier,
             icon = Icons.Default.ToggleOn,
@@ -243,7 +288,6 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             title = "切换模式",
             alignment = Alignment.CenterHorizontally
         ) {
-            /* 模式选择 */
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier.width(180.dp),
             ) {
@@ -268,36 +312,6 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             context = context,
             onToggle = { id -> viewModel.toggleDone(context, id) },
         )
-
-        /* 专注目标 */
-        ExpandContainer(
-            modifier = Modifier,
-            icon = Icons.Default.Flag,
-            iconRotate = 0f,
-            title = "专注目标",
-            alignment = Alignment.Start
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
-            ) {
-                TextField(
-                    value = focusGoal,
-                    onValueChange = viewModel::updateFocusGoal,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("这次想专注完成什么？") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(20.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
-                )
-            }
-        }
     }
 }
 
