@@ -126,6 +126,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 enabled = true
             )
         }
+        /*
         Text(
             modifier = Modifier.padding(horizontal = 16.dp),
             text = "行为",
@@ -165,6 +166,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 enabled = false
             )
         }
+        */
     }
 
 }

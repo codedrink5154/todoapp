@@ -876,7 +876,7 @@ fun ShowTaskOverview(viewModel: TodoViewModel) {
             )
     ) {
         EditTextRow("标题", title, 1, viewModel::updateTitle)
-        EditTextRow("描述", description, 4, viewModel::updateDescription)
+        EditTextRow("描述", description, 7, viewModel::updateDescription)
         EditTextRow("分类", category ?: "", 1, viewModel::updateCategory)
         EditTimeRow("截止时间", deadline) { viewModel.switchPage(Page.DATE) }
         EditTimeRow("提醒时间", remind) { viewModel.switchPage(Page.REMIND_SET) }

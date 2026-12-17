@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -270,6 +271,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
                         Text(
                             text = "你的目标是？",
                             color = MaterialTheme.colorScheme.secondary,
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     },
                     singleLine = true,
@@ -437,7 +439,7 @@ fun TaskListColumn(
             modifier = Modifier,
             icon = Icons.Default.PushPin,
             iconRotate = 45f,
-            title = "置顶的任务",
+            title = "置顶任务",
             alignment = Alignment.Start
         ) {
             LazyColumn(
