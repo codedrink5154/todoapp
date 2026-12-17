@@ -86,6 +86,7 @@ import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.ui.components.ExpandContainer
 import io.github.codedrink5154.todoapp.ui.components.SmallLabel
 import io.github.codedrink5154.todoapp.ui.components.SmallTodoRow
+import io.github.codedrink5154.todoapp.utils.keepScreenOn
 import io.github.codedrink5154.todoapp.viewmodel.FocusViewModel
 import io.github.codedrink5154.todoapp.viewmodel.TimerStatus
 import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
@@ -142,6 +143,9 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
         onConfirm = { viewModel.applyCountdownTime(it) },
         onDismissRequest = { viewModel.closeEditor() },
     )
+
+    /* 保持屏幕常亮 */
+    keepScreenOn()
 
     @Composable
     fun TimeControlButtonRow() {
