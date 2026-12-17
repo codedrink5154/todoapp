@@ -71,6 +71,14 @@ class FocusViewModel(
     private var _countdownTimeEditing = MutableStateFlow(false)
     val countdownTimeEditing: StateFlow<Boolean> = _countdownTimeEditing.asStateFlow()
 
+    /* 专注目标，保存输入框原文 */
+    private var _focusGoal = MutableStateFlow("")
+    val focusGoal: StateFlow<String> = _focusGoal.asStateFlow()
+
+    fun updateFocusGoal(value: String) {
+        _focusGoal.value = value
+    }
+
     /* 置顶任务列表 */
     @OptIn(ExperimentalCoroutinesApi::class)
     val todoList: StateFlow<List<TaskEntity>> =

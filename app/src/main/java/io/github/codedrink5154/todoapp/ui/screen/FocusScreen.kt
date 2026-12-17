@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
@@ -24,9 +25,11 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PushPin
@@ -54,6 +57,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ExperimentalComposeApi
@@ -66,6 +70,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -77,6 +82,7 @@ import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.ui.components.ExpandContainer
+import io.github.codedrink5154.todoapp.ui.components.SmallLabel
 import io.github.codedrink5154.todoapp.ui.components.SmallTodoRow
 import io.github.codedrink5154.todoapp.viewmodel.FocusViewModel
 import io.github.codedrink5154.todoapp.viewmodel.TimerStatus
@@ -111,6 +117,8 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
     val countdownTime by viewModel.countdownTime.collectAsStateWithLifecycle()
     val countdownTimeEditing by viewModel.countdownTimeEditing.collectAsStateWithLifecycle()
     val todoList by viewModel.todoList.collectAsStateWithLifecycle()
+    val focusGoal by viewModel.focusGoal.collectAsStateWithLifecycle()
+    val effectiveGoal = focusGoal.trim()
 
     /* 设置时分秒 */
     var hours: Long = 0
@@ -177,6 +185,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .padding(horizontal = 28.dp)
             .padding(innerPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -194,6 +203,14 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
                 else -> "剩余"
             }
 
+            if (effectiveGoal.isNotEmpty()) {
+                SmallLabel(
+                    title = effectiveGoal,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                )
+                Spacer(Modifier.height(4.dp))
+            }
             /* 工作/休息 状态 */
             Text(
                 text = indicate,
@@ -251,6 +268,36 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
             context = context,
             onToggle = { id -> viewModel.toggleDone(context, id) },
         )
+
+        /* 专注目标 */
+        ExpandContainer(
+            modifier = Modifier,
+            icon = Icons.Default.Flag,
+            iconRotate = 0f,
+            title = "专注目标",
+            alignment = Alignment.Start
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+            ) {
+                TextField(
+                    value = focusGoal,
+                    onValueChange = viewModel::updateFocusGoal,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("这次想专注完成什么？") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(20.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                )
+            }
+        }
     }
 }
 
