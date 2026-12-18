@@ -564,7 +564,7 @@ fun EditTextRow(
 }
 
 @Composable
-fun EditTimeRow(label: String, value: Any?, onEdit: () -> Unit) {
+fun EditTimeRow(label: String, value: Any?, enabled: Boolean, onEdit: () -> Unit) {
     /* 显示的时间 */
     val time: String = when (value) {
         null -> "无时间"
@@ -595,7 +595,10 @@ fun EditTimeRow(label: String, value: Any?, onEdit: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.secondary,
             )
-            TextButton(onClick = onEdit) {
+            TextButton(
+                onClick = onEdit,
+                enabled = enabled
+            ) {
                 Icon(Icons.Default.Edit, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("编辑")
@@ -631,8 +634,8 @@ fun ShowTaskOverview(viewModel: TodoViewModel) {
         EditTextRow("标题", title, 1, viewModel::updateTitle)
         EditTextRow("描述", description, 7, viewModel::updateDescription)
         EditTextRow("分类", category ?: "", 1, viewModel::updateCategory)
-        EditTimeRow("截止时间", deadline) { viewModel.switchPage(Page.DATE) }
-        EditTimeRow("提醒时间", remind) { viewModel.switchPage(Page.REMIND_SET) }
+        EditTimeRow("截止时间", deadline, true) { viewModel.switchPage(Page.DATE) }
+        EditTimeRow("提醒时间", remind, deadline != null) { viewModel.switchPage(Page.REMIND_SET) }
         Spacer(Modifier.height(20.dp))
     }
 }

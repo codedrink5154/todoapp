@@ -298,6 +298,7 @@ class TodoViewModel(
     }
 
     fun updateRemind(value: Int?) {
+        if (_deadline.value == null) return
         _remindSet = true
         _remind.value = value
     }
