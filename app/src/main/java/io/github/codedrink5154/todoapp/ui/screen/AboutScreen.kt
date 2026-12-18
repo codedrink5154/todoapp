@@ -46,7 +46,7 @@ fun AppIcon() {
 @Composable
 fun AboutScreen(innerPadding: PaddingValues) {
     val context = LocalContext.current
-    val versionName = "0.1.5"
+    val versionName = "0.1.6"
     Column(
         modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
