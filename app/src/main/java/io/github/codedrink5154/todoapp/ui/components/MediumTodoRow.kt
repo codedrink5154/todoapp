@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.utils.toStringZHCNWithComparison
-import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -60,7 +59,6 @@ fun MediumTodoRow(
     onToggle: () -> Unit,
     onSingleClick: () -> Unit,
     onLongClick: () -> Unit,
-    viewModel: TodoViewModel = viewModel(),
     selected: Boolean,
     pinned: Boolean,
 ) {
