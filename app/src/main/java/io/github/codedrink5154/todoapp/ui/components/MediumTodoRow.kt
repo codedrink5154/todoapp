@@ -171,6 +171,7 @@ fun MediumTodoRow(
                             overflow = TextOverflow.Ellipsis,
                         )
 
+                        /* 标签行 */
                         AnimatedVisibility(
                             visible = deadlineString.isNotBlank() || task.category != null,
                             enter = expandVertically(
@@ -248,10 +249,15 @@ fun MediumTodoRow(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(end = 8.dp),
                 ) {
+                    /* 闹钟图标 */
                     AnimatedVisibility(
                         visible = !task.done && task.remind != null,
-                        enter = fadeIn(),
-                        exit = fadeOut()
+                        enter = expandHorizontally(
+                            expandFrom = Alignment.End
+                        ) + fadeIn(),
+                        exit = shrinkHorizontally(
+                            shrinkTowards = Alignment.End
+                        ) + fadeOut()
                     ) {
                         Icon(
                             imageVector = Icons.Default.Alarm,
@@ -261,10 +267,15 @@ fun MediumTodoRow(
                         )
                     }
 
+                    /* 置顶图标 */
                     AnimatedVisibility(
                         visible = task.pinned,
-                        enter = fadeIn(),
-                        exit = fadeOut()
+                        enter = expandHorizontally(
+                            expandFrom = Alignment.End
+                        ) + fadeIn(),
+                        exit = shrinkHorizontally(
+                            shrinkTowards = Alignment.End
+                        ) + fadeOut()
                     ) {
                         Icon(
                             imageVector = Icons.Default.PushPin,
@@ -288,19 +299,21 @@ fun MediumTodoRow(
                     animationSpec = spring(),
                 ) + fadeOut(spring())
             ) {
-                HorizontalDivider(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
-                Text(
-                    text = task.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 4,
-                    modifier = Modifier.padding(horizontal = 19.dp, vertical = 10.dp)
-                        .animateContentSize(),
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Column {
+                    HorizontalDivider(
+                        Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    Text(
+                        text = task.description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 4,
+                        modifier = Modifier.padding(horizontal = 19.dp, vertical = 8.dp)
+                            .animateContentSize(),
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
