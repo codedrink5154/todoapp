@@ -159,7 +159,7 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
     }
 
     /* 保持屏幕常亮 */
-    keepScreenOn()
+    if (isTicking == TimerStatus.RUNNING) keepScreenOn()
 
     @Composable
     fun TimeControlButtonRow() {
