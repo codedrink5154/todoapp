@@ -257,7 +257,7 @@ fun TodoListScreen(
                                     todoViewModel.selectOrUnselectTask(task.id)
                                 else todoViewModel.editTask(task.id)
                             },
-                            onLongClick = { todoViewModel.togglePinTask(task.id) },
+                            onLongClick = { if (!visualMode) todoViewModel.togglePinTask(task.id) },
                             selected = selected,
                             pinned = task.pinned,
                         )
