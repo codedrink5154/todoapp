@@ -76,7 +76,7 @@ fun MediumTodoRow(
             val deadlineDate =
                 Instant.ofEpochMilli(task.deadline).atZone(ZoneId.systemDefault()).toLocalDate()
             val nowDate = LocalDate.now()
-            if (deadlineDate.year == nowDate.year && deadlineDate.dayOfYear - nowDate.dayOfYear <= 3) MaterialTheme.colorScheme.onErrorContainer
+            if (deadlineDate <= nowDate.plusDays(3)) MaterialTheme.colorScheme.onErrorContainer
             else MaterialTheme.colorScheme.onTertiaryContainer
         } else MaterialTheme.colorScheme.onTertiaryContainer
 
