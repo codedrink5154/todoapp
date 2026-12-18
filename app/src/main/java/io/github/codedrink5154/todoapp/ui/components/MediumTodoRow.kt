@@ -251,7 +251,7 @@ fun MediumTodoRow(
                 ) {
                     /* 闹钟图标 */
                     AnimatedVisibility(
-                        visible = !task.done && task.remind != null,
+                        visible = !task.done && task.remind != null && task.deadline != null,
                         enter = expandHorizontally(
                             expandFrom = Alignment.End
                         ) + fadeIn(),
