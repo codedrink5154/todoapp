@@ -310,7 +310,7 @@ fun TodoListScreen(
                                         todoViewModel.selectOrUnselectTask(task.id)
                                     else todoViewModel.editTask(task.id)
                                 },
-                                onLongClick = { todoViewModel.togglePinTask(task.id) },
+                                onLongClick = { if (!visualMode) todoViewModel.togglePinTask(task.id) },
                                 selected = selected,
                                 pinned = task.pinned,
                             )
@@ -523,10 +523,15 @@ fun EditTaskSheet(
             Page.OVERVIEW -> ShowTaskOverview(viewModel)
             Page.DATE -> ShowDatePicker(
                 onValueChange = viewModel::updateDeadline,
+                viewModel
             )
 
-            Page.TIME -> ShowTimePicker(viewModel::updateDeadline)
-            Page.REMIND_SET -> ShowRemindSet({ viewModel.switchPage(Page.OVERVIEW) })
+            Page.TIME -> ShowTimePicker(
+                viewModel::updateDeadline,
+                viewModel
+            )
+
+            Page.REMIND_SET -> ShowRemindSet(viewModel) { viewModel.switchPage(Page.OVERVIEW) }
         }
     }
 }
@@ -642,7 +647,7 @@ fun ShowTaskOverview(viewModel: TodoViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShowDatePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel = viewModel()) {
+fun ShowDatePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel) {
     val deadlineMillis = viewModel.deadline.collectAsStateWithLifecycle().value
     val deadlineInstant: Instant
     val deadlineLocalTime: LocalTime
@@ -762,7 +767,7 @@ fun ShowDatePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel = vi
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShowTimePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel = viewModel()) {
+fun ShowTimePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel) {
     val timeMillis = viewModel.deadline.collectAsStateWithLifecycle().value
     val instant = if (timeMillis != null) Instant.ofEpochMilli(timeMillis) else Instant.now()
     val localDateTime = instant.atZone(ZoneId.systemDefault())
@@ -803,7 +808,7 @@ fun ShowTimePicker(onValueChange: (Long?) -> Unit, viewModel: TodoViewModel = vi
 }
 
 @Composable
-fun ShowRemindSet(goBack: () -> Unit, viewModel: TodoViewModel = viewModel()) {
+fun ShowRemindSet(viewModel: TodoViewModel, goBack: () -> Unit) {
 
     @Composable
     fun TimeSetRow(timeBefore: Int?) {
