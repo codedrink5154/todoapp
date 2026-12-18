@@ -8,6 +8,10 @@ import kotlinx.coroutines.flow.Flow
 class TaskRepository(
     private val taskDao: TaskDao
 ) {
+    /* 一次性获取全部任务 */
+    suspend fun getAllTasks(): List<TaskEntity> {
+        return taskDao.getAllTasks()
+    }
 
     /* 通过用户Id获取该用户的任务 */
     fun getTaskByUserId(ownerId: Int): Flow<List<TaskEntity>> {

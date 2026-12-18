@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TaskDao {
 
-    /* 查询所有任务,仅用作调试 */
+    /* 查询所有任务，用于恢复任务提醒 */
     @Query("SELECT * FROM tasks")
-    fun getAllTasks(): Flow<List<TaskEntity>>
+    suspend fun getAllTasks(): List<TaskEntity>
 
     /* 查询某个用户的任务, 返回Flow */
     // 默认按截止时间排序
