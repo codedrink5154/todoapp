@@ -135,7 +135,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
         }
         Text(
             modifier = Modifier.padding(horizontal = 16.dp),
-            text = "待办",
+            text = "专注",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.secondary,
         )
