@@ -8,10 +8,12 @@ import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
 import io.github.codedrink5154.todoapp.data.repository.UserRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -48,6 +50,9 @@ class AppViewModel(
 
     private var _isRestoringSession = MutableStateFlow(true)
     val isRestoringSession: StateFlow<Boolean> = _isRestoringSession.asStateFlow()
+
+    private val _logoutEvent = Channel<Unit>(Channel.BUFFERED)
+    val logoutEvent = _logoutEvent.receiveAsFlow()
 
     /* 用于恢复之前的会话（即自动登录） */
     // 注意⚠️： 该函数会在AppViewModel初始化时执行，也就是在MainActivity初始化时！
@@ -162,9 +167,13 @@ class AppViewModel(
 
     /* 退出登录,并且清空登录凭据 */
     fun logout() {
+        if (_currentUser.value == null) return
         _currentUser.value = null
         prefsManager.clearSavedUser()
-        Log.d("AppViewModel", "已退出登录，并清理了登录凭据")
+        val result = _logoutEvent.trySend(Unit)
+        if (result.isFailure) {
+            Log.w("AppViewModel", "退出登录事件发送失败")
+        } else Log.d("AppViewModel", "已退出登录，并清理了登录凭据")
     }
 
     init {
