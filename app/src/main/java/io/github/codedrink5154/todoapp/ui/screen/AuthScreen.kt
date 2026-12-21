@@ -118,29 +118,16 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (UserEntity) -> Unit
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (!isRegister) {
-                        Text(
-                            text = "登录",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = "登录已有账号",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                    } else {
-                        Text(
-                            text = "注册",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = "创建新账号",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                    }
+                    Text(
+                        text = if (!isRegister) "登录" else "注册",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = if (!isRegister) "登录已有账号" else "创建新账号",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
 
                     // 输入账户名称
                     OutlinedTextField(
@@ -171,40 +158,8 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (UserEntity) -> Unit
                             keyboardType = KeyboardType.Ascii
                         )
                     )
-
-                    if (!isRegister) {
-                        // 登录按钮
-                        Button(
-                            onClick = {
-                                viewModel.tryLogin(userName, password)
-                            },
-                            enabled = userName.isNotBlank() && password.isNotBlank() && !isLoading,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(
-                                text = "登录",
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "没有账户？你可以",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-                            Text(
-                                modifier =
-                                    Modifier.clickable(onClick = { if (!isLoading) viewModel.switchRegisterState() }),
-                                text = "注册",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    } else {
-                        // 如果是注册页面的话
+                    // 如果是注册页面的话
+                    if (isRegister) {
                         OutlinedTextField(
                             enabled = !isLoading,
                             value = repeatPassword,
@@ -226,38 +181,46 @@ fun AuthScreen(innerPadding: PaddingValues, onLoginSuccess: (UserEntity) -> Unit
                                 color = MaterialTheme.colorScheme.error,
                             )
                         }
-                        Button(
-                            onClick = {
-                                viewModel.registerNewAccount(userName, password)
-                            },
-                            enabled =
+                    }
+                    // 登录/注册按钮
+                    Button(
+                        onClick = {
+                            if (!isRegister) viewModel.tryLogin(userName, password)
+                            else viewModel.registerNewAccount(userName, password)
+                        },
+                        enabled = !isLoading &&
                                 userName.isNotBlank() &&
-                                        password.isNotBlank() &&
-                                        repeatPassword.isNotBlank() &&
-                                        password == repeatPassword &&
-                                        !isLoading,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("注册") }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "已有账户？",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-                            Text(
-                                modifier =
-                                    Modifier.clickable(
-                                        onClick = { if (!isLoading) viewModel.switchRegisterState() }
-                                    ),
-                                text = "登录",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
+                                password.isNotBlank() &&
+                                if (isRegister)
+                                    repeatPassword.isNotBlank() &&
+                                            password == repeatPassword
+                                else true,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = if (!isRegister) "登录" else "注册",
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = if (!isRegister) "没有账户？你可以" else "已有账户？你可以",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(
+                            modifier =
+                                Modifier.clickable {
+                                    if (!isLoading)
+                                        viewModel.switchRegisterState()
+                                },
+                            text = if (!isRegister) "注册" else "登录",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                 }
             }
