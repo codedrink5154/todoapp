@@ -98,7 +98,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable
-@ExperimentalMaterial3Api
 fun TodoListScreen(
     innerPadding: PaddingValues,
     appViewModel: AppViewModel,
@@ -150,21 +149,27 @@ fun TodoListScreen(
         }
     }
 
+    /* 未完成任务数量 */
     val taskCount = todoList.count { !it.done }
 
     /* 标题字符串 */
-    val titleText = when {
-        visualMode -> when {
-            selectedTasks.isNotEmpty() -> "已选择${selectedTasks.count()}个任务"
-            else -> "选择任务"
-        }
+    val titleText = if (visualMode) {
+        if (selectedTasks.isNotEmpty())
+            "已选择${selectedTasks.count()}个任务"
+        else
+            "选择任务"
 
-        else -> "待办事项".plus(if (taskCount != 0) "(${taskCount})" else "")
-    }
+    } else
+        "待办事项".plus(
+            if (taskCount != 0)
+                "(${taskCount})"
+            else
+                ""
+        )
 
     /* 标题颜色 */
-    val titleColor = when {
-        visualMode -> MaterialTheme.colorScheme.secondary
+    val titleColor = when (visualMode) {
+        true -> MaterialTheme.colorScheme.secondary
         else -> MaterialTheme.colorScheme.primary
     }
 

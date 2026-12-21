@@ -60,7 +60,7 @@ import io.github.codedrink5154.todoapp.utils.NotificationPermission
 import io.github.codedrink5154.todoapp.viewmodel.AppViewModel
 import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 
-@ExperimentalMaterial3Api
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(appViewModel: AppViewModel) {
     val isRestoringSession by appViewModel.isRestoringSession.collectAsStateWithLifecycle()

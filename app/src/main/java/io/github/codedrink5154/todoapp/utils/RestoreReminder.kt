@@ -1,11 +1,9 @@
 package io.github.codedrink5154.todoapp.utils
 
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 
 /* 用于恢复任务提醒 */
-@OptIn(ExperimentalMaterial3Api::class)
 suspend fun restoreReminder(context: Context, repo: TaskRepository) {
     val tasks = repo.getAllTasks()
     if (tasks.isEmpty()) return // 没有任务就直接退出

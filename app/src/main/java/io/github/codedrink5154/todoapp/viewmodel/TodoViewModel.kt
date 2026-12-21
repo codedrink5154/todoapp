@@ -2,7 +2,6 @@ package io.github.codedrink5154.todoapp.viewmodel
 
 import android.content.Context
 import android.util.Log
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
@@ -76,7 +75,6 @@ class TodoViewModel(
     }
 
     /* 删除所有选中的任务 */
-    @ExperimentalMaterial3Api
     fun deleteSelectedTasks(context: Context) {
         _selectedTasks.value.forEach {
             removeTask(context, id = it)
@@ -165,7 +163,6 @@ class TodoViewModel(
     }
 
     /* 调整某个任务的完成/未完成状态 */
-    @ExperimentalMaterial3Api
     fun toggleDone(context: Context, id: Int) {
         val index = todoList.value.indexOfFirst { it.id == id }
         if (index < 0) return
@@ -246,7 +243,6 @@ class TodoViewModel(
     }
 
     /* 关闭任务编辑器 */
-    @ExperimentalMaterial3Api
     fun closeEditor(context: Context) {
         val newTask = syncToList()
         // 使用作用域函数(let)简化语法
@@ -258,7 +254,6 @@ class TodoViewModel(
     }
 
     /* 移除某个任务 */
-    @ExperimentalMaterial3Api
     fun removeTask(
         context: Context,
         id: Int

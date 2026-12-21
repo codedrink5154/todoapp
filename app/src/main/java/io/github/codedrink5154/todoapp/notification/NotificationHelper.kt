@@ -9,7 +9,6 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresPermission
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.github.codedrink5154.todoapp.MainActivity
@@ -54,7 +53,6 @@ class NotificationHelper(
     /* 直接显示通知 */
     // 暂时先不区分不同通知的pendingIntent
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-    @OptIn(ExperimentalMaterial3Api::class)
     fun showNotification(
         channelId: String,
         id: Int, // requestCode

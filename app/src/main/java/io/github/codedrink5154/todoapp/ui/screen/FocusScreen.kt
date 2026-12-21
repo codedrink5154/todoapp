@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.ToggleOn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -77,7 +76,6 @@ import io.github.codedrink5154.todoapp.viewmodel.TimerStatus
 import io.github.codedrink5154.todoapp.viewmodel.SettingVMFactory
 
 
-@ExperimentalMaterial3Api
 @Composable
 fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
 
@@ -349,7 +347,6 @@ fun FocusScreen(innerPadding: PaddingValues, userId: Int) {
 }
 
 /** 进度条 **/
-@ExperimentalMaterial3Api
 @Composable
 fun LinearProgressIndicatorSample(viewModel: FocusViewModel) {
     var state = viewModel.focusTimerState.collectAsStateWithLifecycle().value

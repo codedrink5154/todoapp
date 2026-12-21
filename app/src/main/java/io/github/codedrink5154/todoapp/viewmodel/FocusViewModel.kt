@@ -1,7 +1,6 @@
 package io.github.codedrink5154.todoapp.viewmodel
 
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
@@ -99,7 +98,6 @@ class FocusViewModel(
         )
 
     /** 此方法从TodoViewModel复制 **/
-    @OptIn(ExperimentalMaterial3Api::class)
     fun toggleDone(context: Context, id: Int) {
         val index = todoList.value.indexOfFirst { it.id == id }
         if (index < 0) return
