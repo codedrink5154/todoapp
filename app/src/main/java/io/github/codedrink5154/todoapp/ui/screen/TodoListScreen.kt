@@ -83,7 +83,7 @@ import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.ui.components.ExpandContainer
 import io.github.codedrink5154.todoapp.ui.components.MediumTodoRow
-import io.github.codedrink5154.todoapp.ui.components.SearchFiled
+import io.github.codedrink5154.todoapp.ui.components.SearchField
 import io.github.codedrink5154.todoapp.utils.combineUtcDateAndLocalTime
 import io.github.codedrink5154.todoapp.utils.instantToDateTime
 import io.github.codedrink5154.todoapp.utils.longToInstant
@@ -211,7 +211,7 @@ fun TodoListScreen(
                         )
                     }
                     // 搜索框
-                    SearchFiled(
+                    SearchField(
                         searchQuery = searchQuery,
                         isSearchExpanded = isSearchExpanded,
                         updateSearchQuery = { searchQuery = it },

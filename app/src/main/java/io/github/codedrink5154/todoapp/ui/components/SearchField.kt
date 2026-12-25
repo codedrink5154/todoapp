@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.sp
 /* 过滤搜索组件 */
 // 弹出式，切换按钮在右侧
 @Composable
-fun SearchFiled(
+fun SearchField(
     isSearchExpanded: Boolean,
     searchQuery: String,
     updateSearchQuery: (String) -> Unit,
