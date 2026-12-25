@@ -81,7 +81,7 @@ class NotificationHelper(
             .setContentTitle(title)
             .setContentText(content)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
+            .setAutoCancel(true) // 用户点击后自动关闭
             .setContentIntent(pendingIntent)
             .build()
 

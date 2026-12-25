@@ -1,6 +1,7 @@
 package io.github.codedrink5154.todoapp.data.repository
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -24,6 +25,7 @@ class SettingsRepository(
         if (e is IOException) {
             emit(emptyPreferences())
         } else {
+            Log.w("SettingsRepository", "IO错误，读取失败")
             throw e
         }
     }
@@ -36,6 +38,7 @@ class SettingsRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
+            Log.w("SettingsRepository", "IO错误，写入失败")
             false
         } catch (e: Exception) {
             false

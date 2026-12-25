@@ -629,11 +629,6 @@ fun ShowTaskOverview(viewModel: TodoViewModel) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .windowInsetsPadding(
-                WindowInsets.systemBars
-                    .only(WindowInsetsSides.Bottom)
-                    .union(WindowInsets.ime)
-            )
             .padding(
                 start = 16.dp,
                 end = 16.dp,

@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
 
     fun restartActivity() {
         val intent = Intent(
-            this@MainActivity,
+            this,
             MainActivity::class.java
         ).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         startActivity(intent)

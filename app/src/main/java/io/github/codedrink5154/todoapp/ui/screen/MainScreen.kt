@@ -215,7 +215,6 @@ fun MainScreen(appViewModel: AppViewModel) {
                         changePassword = { newPassword, onResult ->
                             // onConfirm调用changePassword
                             // changePassword调用updatePassword
-                            // 这就是回调地狱吗😨
                             appViewModel.updatePassword(newPassword, onResult)
                         }
                     )

@@ -9,7 +9,6 @@ data class TaskEntity(
     val id: Int,
 
     val ownerId: Int,
-
     val title: String,
     val category: String?,
     val description: String = "",
