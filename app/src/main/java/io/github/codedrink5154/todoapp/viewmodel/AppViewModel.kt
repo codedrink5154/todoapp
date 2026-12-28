@@ -25,11 +25,12 @@ class AppViewModel(
 ) : ViewModel() {
 
     /* 动态配色状态 */
-    val enableDynamicColor: StateFlow<Boolean> = settingsRepository.dynamicColorFlow.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = true,
-    )
+    val enableDynamicColor: StateFlow<Boolean> =
+        settingsRepository.getValue(SettingsRepository.KEY_DYNAMIC_COLOR, true).stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = true,
+        )
 
     /* 深色模式状态 */
     val darkMode: StateFlow<DarkMode> = settingsRepository.darkModeFlow.stateIn(
@@ -39,7 +40,7 @@ class AppViewModel(
     )
 
     /* AMOLED状态 */
-    val amoledMode: StateFlow<Boolean> = settingsRepository.amoledModeFlow.stateIn(
+    val amoledMode: StateFlow<Boolean> = settingsRepository.getValue(SettingsRepository.KEY_AMOLED_MODE, false).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false,

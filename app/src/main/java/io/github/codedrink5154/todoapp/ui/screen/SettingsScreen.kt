@@ -112,7 +112,13 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 title = "动态取色",
                 description = "根据壁纸自动选取应用配色",
                 checked = enableDynamicColor,
-                updateSwitchState = { viewModel.setDynamicColor(context.applicationContext, !enableDynamicColor) },
+                updateSwitchState = {
+                    viewModel.setValue(
+                        SettingsRepository.KEY_DYNAMIC_COLOR,
+                        !enableDynamicColor,
+                        context.applicationContext
+                    )
+                },
                 enabled = true
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
@@ -129,7 +135,13 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 title = "OLED模式",
                 description = "在深色模式下使用纯黑背景",
                 checked = amoledMode,
-                updateSwitchState = { viewModel.setAmoledMode(context.applicationContext, !amoledMode) },
+                updateSwitchState = {
+                    viewModel.setValue(
+                        SettingsRepository.KEY_AMOLED_MODE,
+                        !amoledMode,
+                        context.applicationContext
+                    )
+                },
                 enabled = true
             )
         }
@@ -150,7 +162,13 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 title = "隐藏目标",
                 description = "不再显示目标",
                 checked = hideGoal,
-                updateSwitchState = { viewModel.setHideGoal(context.applicationContext, !hideGoal) },
+                updateSwitchState = {
+                    viewModel.setValue(
+                        SettingsRepository.KEY_HIDE_GOAL_IN_FOCUS,
+                        !hideGoal,
+                        context.applicationContext
+                    )
+                },
                 enabled = true
             )
             HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
@@ -159,7 +177,13 @@ fun SettingScreen(innerPadding: PaddingValues) {
                 title = "自动展开置顶任务",
                 description = "如果有置顶任务的话",
                 checked = expandTasks,
-                updateSwitchState = { viewModel.setExpandTasks(context.applicationContext, !expandTasks) },
+                updateSwitchState = {
+                    viewModel.setValue(
+                        SettingsRepository.KEY_EXPAND_TASKS_IN_FOCUS,
+                        !expandTasks,
+                        context.applicationContext
+                    )
+                },
                 enabled = true
             )
 

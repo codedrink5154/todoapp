@@ -49,13 +49,13 @@ class FocusViewModel(
     }
 
     /* 获取设置 */
-    val hideGoal = settingRepo.hideGoalFlow.stateIn(
+    val hideGoal = settingRepo.getValue(SettingsRepository.KEY_HIDE_GOAL_IN_FOCUS, false).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false
     )
 
-    val expandTasks = settingRepo.expandTasksFlow.stateIn(
+    val expandTasks = settingRepo.getValue(SettingsRepository.KEY_EXPAND_TASKS_IN_FOCUS, false).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false

@@ -2,15 +2,11 @@ package io.github.codedrink5154.todoapp.viewmodel
 
 import android.content.Context
 import android.widget.Toast
+import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 enum class DarkMode(val key: String) {
@@ -28,22 +24,29 @@ enum class DarkMode(val key: String) {
 class SettingsViewModel(
     private val repo: SettingsRepository
 ) : ViewModel() {
+    /** 写入设置, 传入键和值 **/
+    fun <T> setValue(key: Preferences.Key<T>, value: T, context: Context) {
+        viewModelScope.launch {
+            val res = repo.setValue(key, value)
+            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     // --外观设置--
     //
     /* 动态取色 */
-    val enableDynamicColor = repo.dynamicColorFlow.stateIn(
+    val enableDynamicColor = repo.getValue(SettingsRepository.KEY_DYNAMIC_COLOR, true).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = true,
     )
 
-    fun setDynamicColor(context: Context, value: Boolean) {
-        viewModelScope.launch {
-            val res = repo.setDynamicColor(value)
-            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
-        }
-    }
+    /* AMOLED模式 */
+    val amoledMode: StateFlow<Boolean> = repo.getValue(SettingsRepository.KEY_AMOLED_MODE, false).stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false,
+    )
 
     /* 深色模式 */
     val darkMode: StateFlow<DarkMode> = repo.darkModeFlow.stateIn(
@@ -59,49 +62,22 @@ class SettingsViewModel(
         }
     }
 
-    /* AMOLED模式 */
-    val amoledMode: StateFlow<Boolean> = repo.amoledModeFlow.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = false,
-    )
-
-    fun setAmoledMode(context: Context, value: Boolean) {
-        viewModelScope.launch {
-            val res = repo.setAmoledMode(value)
-            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
-        }
-    }
 
     // --专注页设置--
     //
     /* 隐藏目标 */
-    val hideGoal = repo.hideGoalFlow.stateIn(
+    val hideGoal = repo.getValue(SettingsRepository.KEY_HIDE_GOAL_IN_FOCUS, false).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false,
     )
-
-    fun setHideGoal(context: Context, value: Boolean) {
-        viewModelScope.launch {
-            val res = repo.setHideGoal(value)
-            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
-        }
-    }
 
     /* 自动展开任务列表 */
-    val expandTasks = repo.expandTasksFlow.stateIn(
+    val expandTasks = repo.getValue(SettingsRepository.KEY_EXPAND_TASKS_IN_FOCUS, false).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false,
     )
-
-    fun setExpandTasks(context: Context, value: Boolean) {
-        viewModelScope.launch {
-            val res = repo.setExpand(value)
-            if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
-        }
-    }
 
     // --行为设置--
     //

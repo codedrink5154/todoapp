@@ -19,6 +19,22 @@ import java.io.IOException
 class SettingsRepository(
     private val context: Context
 ) {
+    companion object {
+        /* 动态取色 */
+        val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+
+        /* 深色模式 */
+        val KEY_DARK_MODE = stringPreferencesKey("dark_mode")
+
+        /* AMOLED模式 */
+        val KEY_AMOLED_MODE = booleanPreferencesKey("amoled_mode")
+
+        /* “专注”页面隐藏目标 */
+        val KEY_HIDE_GOAL_IN_FOCUS = booleanPreferencesKey("hide_goal_in_focus")
+
+        /* “专注”页面自动展开任务 */
+        val KEY_EXPAND_TASKS_IN_FOCUS = booleanPreferencesKey("expand_tasks_in_focus")
+    }
 
     /* 更安全的数据读取,用于替代dataStore.data */
     private val safeData: Flow<Preferences> = context.dataStore.data.catch { e ->
@@ -45,26 +61,6 @@ class SettingsRepository(
         }
     }
 
-    /* 动态取色 */
-    // 声明键
-    val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
-
-    // 读取所用的Flow
-    val dynamicColorFlow: Flow<Boolean> =
-        safeData.map {
-            it[KEY_DYNAMIC_COLOR] ?: true
-        }
-
-    // 写入
-    suspend fun setDynamicColor(value: Boolean) =
-        safeEdit {
-            it[KEY_DYNAMIC_COLOR] = value
-        }
-
-    /* 深色模式 */
-    // 声明键
-    val KEY_DARK_MODE = stringPreferencesKey("dark_mode")
-
     // 读取
     // 先读取字符串，再转换回枚举类型
     val darkModeFlow: Flow<DarkMode> =
@@ -84,49 +80,13 @@ class SettingsRepository(
             it[KEY_DARK_MODE] = value.key
         }
 
-    /* AMOLED模式 */
-    val KEY_AMOLED_MODE = booleanPreferencesKey("amoled_mode")
-
-    // 读取
-    val amoledModeFlow: Flow<Boolean> =
-        safeData.map {
-            it[KEY_AMOLED_MODE] ?: false
+    fun <T> getValue(key: Preferences.Key<T>, default: T): Flow<T> {
+        return safeData.map {
+            it[key] ?: default
         }
+    }
 
-    // 写入
-    suspend fun setAmoledMode(value: Boolean): Boolean =
-        safeEdit {
-            it[KEY_AMOLED_MODE] = value
-        }
-
-    /* “专注”页面隐藏目标 */
-    val KEY_HIDE_GOAL_IN_FOCUS = booleanPreferencesKey("hide_goal_in_focus")
-
-    // 读取
-    val hideGoalFlow: Flow<Boolean> =
-        safeData.map {
-            it[KEY_HIDE_GOAL_IN_FOCUS] ?: false
-        }
-
-    // 写入
-    suspend fun setHideGoal(value: Boolean): Boolean =
-        safeEdit {
-            it[KEY_HIDE_GOAL_IN_FOCUS] = value
-        }
-
-    /* “专注”页面自动展开任务 */
-    val KEY_EXPAND_TASKS_IN_FOCUS = booleanPreferencesKey("expand_tasks_in_focus")
-
-    // 读取
-    val expandTasksFlow: Flow<Boolean> =
-        safeData.map {
-            it[KEY_EXPAND_TASKS_IN_FOCUS] ?: false
-        }
-
-    // 写入
-    suspend fun setExpand(value: Boolean): Boolean =
-        safeEdit {
-            it[KEY_EXPAND_TASKS_IN_FOCUS] = value
-        }
+    suspend fun <T> setValue(key: Preferences.Key<T>, value: T): Boolean =
+        safeEdit { it[key] = value }
 
 }
