@@ -17,7 +17,7 @@ interface TaskDao {
     suspend fun getAllTasks(): List<TaskEntity>
 
     /* 查询某个用户的任务, 返回Flow */
-    // 默认按截止时间排序
+    // 默认按创建时间排序，越新越前
     @Query(
         """
         SELECT * FROM tasks
@@ -25,8 +25,7 @@ interface TaskDao {
         ORDER BY
             done ASC,
             pinned DESC,
-            CASE WHEN deadline IS NULL THEN 1 ELSE 0 END ASC,
-            deadline ASC
+            createdAt DESC
     """
     )
     fun getTasksByUserId(ownerId: Int): Flow<List<TaskEntity>>
