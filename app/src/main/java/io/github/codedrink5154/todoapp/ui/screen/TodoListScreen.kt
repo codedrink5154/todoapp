@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -95,10 +96,12 @@ import io.github.codedrink5154.todoapp.viewmodel.AppViewModel
 import io.github.codedrink5154.todoapp.viewmodel.Page
 import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
+import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun TodoListScreen(
@@ -179,6 +182,16 @@ fun TodoListScreen(
         else -> MaterialTheme.colorScheme.primary
     }
 
+    /* 列表状态 */
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(isEditorOpen) {
+        if (!isEditorOpen) {
+            delay(100.milliseconds)
+            listState.animateScrollToItem(0)
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -241,6 +254,7 @@ fun TodoListScreen(
                 )
             } else {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
