@@ -122,6 +122,9 @@ fun TodoListScreen(
     /* 是否正在编辑任务 */
     val isEditing by todoViewModel.isEditing.collectAsStateWithLifecycle()
 
+    /* 用户选择的排序模式 */
+    val sortType by todoViewModel.sortType.collectAsStateWithLifecycle()
+
     /* 订阅任务选择有关值 */
     val selectedTasks by todoViewModel.selectedTasks.collectAsStateWithLifecycle()
     val visualMode by todoViewModel.visualMode.collectAsStateWithLifecycle()
@@ -298,7 +301,7 @@ fun TodoListScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        items(items = doneTask, key = { it.id }) { task ->
+                        items(items = doneTask.sortTasks(SortType.DEADLINE), key = { it.id }) { task ->
                             val selected = selectedTasks.contains(task.id)
                             MediumTodoRow(
                                 context = context,

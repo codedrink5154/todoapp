@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import io.github.codedrink5154.todoapp.utils.SortType
 import io.github.codedrink5154.todoapp.utils.cancelNotificationAlarm
 import io.github.codedrink5154.todoapp.utils.syncAlarmWithTask
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,6 +37,14 @@ class TodoViewModel(
     fun updateCurrentUserId(userId: Int) {
         _currentUserId.value = userId
         Log.d("TodoViewModel", "更新了当前用户Id: $userId")
+    }
+
+    /* 用户选择的排序模式 */
+    private var _sortType = MutableStateFlow(SortType.CREATE)
+    val sortType = _sortType.asStateFlow()
+
+    fun switchSortMode(value: SortType) {
+        _sortType.update { value }
     }
 
     /* 当前是否处于多选模式 */
