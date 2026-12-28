@@ -194,9 +194,8 @@ fun TodoListScreen(
                     style = MaterialTheme.typography.titleLarge,
                     color = titleColor,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 16.dp).animateContentSize()
+                    modifier = Modifier.padding(start = 16.dp).animateContentSize()
                 )
-                Spacer(Modifier.width(4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
