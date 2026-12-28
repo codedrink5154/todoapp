@@ -39,7 +39,7 @@ fun ZonedDateTime?.toStringZHCNWithComparison(): String {
     } + if (this.isBefore(now)) "（已过期）" else ""
 }
 
-/* 工具函数，将提醒时间（Int?）转换为Long? */
+/* 工具函数，将提醒时间（Int?）和截止时间转换为Long? */
 // 在这里我们需要对空值做处理
 // 如果提醒时间为空，则不需要提醒；如果截止时间为空，也不需要提醒
 fun transformRemindTime(remind: Int?, until: Long?): Long? {

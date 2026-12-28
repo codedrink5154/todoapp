@@ -84,9 +84,11 @@ import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.ui.components.ExpandContainer
 import io.github.codedrink5154.todoapp.ui.components.MediumTodoRow
 import io.github.codedrink5154.todoapp.ui.components.SearchField
+import io.github.codedrink5154.todoapp.utils.SortType
 import io.github.codedrink5154.todoapp.utils.combineUtcDateAndLocalTime
 import io.github.codedrink5154.todoapp.utils.instantToDateTime
 import io.github.codedrink5154.todoapp.utils.longToInstant
+import io.github.codedrink5154.todoapp.utils.sortTasks
 import io.github.codedrink5154.todoapp.utils.toStringZHCNWithComparison
 import io.github.codedrink5154.todoapp.viewmodel.AppViewModel
 import io.github.codedrink5154.todoapp.viewmodel.Page
@@ -243,7 +245,7 @@ fun TodoListScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    items(items = filteredTodoList, key = { it.id }) { task ->
+                    items(items = filteredTodoList.sortTasks(SortType.CREATE), key = { it.id }) { task ->
                         val selected = selectedTasks.contains(task.id)
                         MediumTodoRow(
                             context = context,
