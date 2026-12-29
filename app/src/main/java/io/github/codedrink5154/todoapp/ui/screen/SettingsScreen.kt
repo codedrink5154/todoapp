@@ -84,9 +84,6 @@ fun SettingScreen(innerPadding: PaddingValues) {
     val amoledMode: Boolean by viewModel.amoledMode.collectAsStateWithLifecycle()
     val hideGoal: Boolean by viewModel.hideGoal.collectAsStateWithLifecycle()
     val expandTasks by viewModel.expandTasks.collectAsStateWithLifecycle()
-    val enableAutoLogin by viewModel.enableAutoLogin.collectAsStateWithLifecycle()
-    val enableTaskDescription by viewModel.enableTaskDescription.collectAsStateWithLifecycle()
-    val enablePermissionRequest by viewModel.enablePermissionRequest.collectAsStateWithLifecycle()
 
     /* 支持的主题选择和当前选择的主题（下标） */
     val themeChoices: List<DarkMode> = listOf(DarkMode.FOLLOW_SYSTEM, DarkMode.LIGHT, DarkMode.DARK)
@@ -125,7 +122,7 @@ fun SettingScreen(innerPadding: PaddingValues) {
             MultiChoiceRow(
                 icon = Icons.Default.LightMode,
                 title = "深色模式",
-                choices = themeChoices.map { DarkMode.getKey(it) },
+                choices = themeChoices.map { it.key },
                 selected = selected,
                 updateSelected = { viewModel.setDarkMode(context.applicationContext, themeChoices[it]) }
             )
@@ -188,47 +185,6 @@ fun SettingScreen(innerPadding: PaddingValues) {
             )
 
         }
-        /*
-        Text(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            text = "行为",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.secondary,
-        )
-        Card(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            )
-        ) {
-            SwitchRow(
-                icon = Icons.Default.Key,
-                title = "自动登录",
-                description = "启动App时以当前账号自动登录",
-                checked = enableAutoLogin,
-                updateSwitchState = { viewModel.updateAutoLogin() },
-                enabled = false
-            )
-            HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
-            SwitchRow(
-                icon = Icons.AutoMirrored.Outlined.MenuBook,
-                title = "显示任务描述",
-                description = "在任务列表中显示描述信息",
-                checked = enableTaskDescription,
-                updateSwitchState = { viewModel.updateTaskDescription() },
-                enabled = false
-            )
-            HorizontalDivider(Modifier.padding(horizontal = 6.dp).fillMaxWidth())
-            SwitchRow(
-                icon = Icons.Outlined.Lock,
-                title = "权限请求弹窗",
-                description = "打开App时的权限请求弹窗",
-                checked = enablePermissionRequest,
-                updateSwitchState = { viewModel.updatePermissionRequest() },
-                enabled = false
-            )
-        }
-        */
     }
 
 }
