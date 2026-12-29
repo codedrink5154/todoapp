@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
+import io.github.codedrink5154.todoapp.utils.SortType
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -55,6 +56,17 @@ class SettingsViewModel(
             if (!res) Toast.makeText(context, "设置失败！", Toast.LENGTH_SHORT).show()
         }
     }
+
+    // --待办页设置--
+    //
+    /* 排序模式 */
+    val sortType = repo.getValue(SettingsRepository.KEY_SORT_TYPE, SortType.CREATE.key)
+        .map { value -> SortType.entries.firstOrNull { it.key == value } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = SortType.CREATE,
+        )
 
 
     // --专注页设置--

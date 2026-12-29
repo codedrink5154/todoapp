@@ -3,10 +3,10 @@ package io.github.codedrink5154.todoapp.utils
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 
 /* 定义排序类型 */
-enum class SortType(val description: String) {
-    CREATE("按创建时间排序"),
-    DEADLINE("按截止时间排序"),
-    REMIND("按提醒时间排序")
+enum class SortType(val key: String, val description: String) {
+    CREATE("create", "按创建时间排序"),
+    DEADLINE("deadline", "按截止时间排序"),
+    REMIND("remind", "按提醒时间排序")
 }
 
 /* 用于排序的函数 */

@@ -131,7 +131,7 @@ fun TodoListScreen(
 
     /* 用户选择的排序模式 */
     val sortTypeStr by todoViewModel.sortType.collectAsStateWithLifecycle()
-    val sortType = SortType.entries.firstOrNull { it.description == sortTypeStr } ?: SortType.CREATE
+    val sortType = SortType.entries.firstOrNull { it.key == sortTypeStr } ?: SortType.CREATE
 
     /* 订阅任务选择有关值 */
     val selectedTasks by todoViewModel.selectedTasks.collectAsStateWithLifecycle()

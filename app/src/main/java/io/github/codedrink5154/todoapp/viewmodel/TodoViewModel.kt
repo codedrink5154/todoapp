@@ -43,17 +43,17 @@ class TodoViewModel(
     }
 
     /* 用户选择的排序模式 */
-    val sortType = settingsRepo.getValue(SettingsRepository.KEY_SORT_TYPE, "按创建时间排序").stateIn(
+    val sortType = settingsRepo.getValue(SettingsRepository.KEY_SORT_TYPE, SortType.CREATE.key).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = "按创建时间排序"
+        initialValue = SortType.CREATE.key
     )
 
     fun switchSortMode(value: SortType, context: Context) {
-        val name = value.description
+        val key = value.key
         viewModelScope.launch {
-            val res = settingsRepo.setValue(SettingsRepository.KEY_SORT_TYPE, name)
-            if (!res) Toast.makeText(context, "设置失败", Toast.LENGTH_SHORT)
+            val res = settingsRepo.setValue(SettingsRepository.KEY_SORT_TYPE, key)
+            if (!res) Toast.makeText(context, "设置失败", Toast.LENGTH_SHORT).show()
         }
     }
 
