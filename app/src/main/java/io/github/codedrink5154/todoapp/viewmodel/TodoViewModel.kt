@@ -2,9 +2,11 @@ package io.github.codedrink5154.todoapp.viewmodel
 
 import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
+import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.utils.SortType
 import io.github.codedrink5154.todoapp.utils.cancelNotificationAlarm
@@ -27,7 +29,8 @@ enum class Page {
 }
 
 class TodoViewModel(
-    private val repository: TaskRepository
+    private val repository: TaskRepository,
+    private val settingsRepo: SettingsRepository
 ) : ViewModel() {
 
     /* 当前正在使用的用户Id */
@@ -40,11 +43,18 @@ class TodoViewModel(
     }
 
     /* 用户选择的排序模式 */
-    private var _sortType = MutableStateFlow(SortType.CREATE)
-    val sortType = _sortType.asStateFlow()
+    val sortType = settingsRepo.getValue(SettingsRepository.KEY_SORT_TYPE, "按创建时间排序").stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = "按创建时间排序"
+    )
 
-    fun switchSortMode(value: SortType) {
-        _sortType.update { value }
+    fun switchSortMode(value: SortType, context: Context) {
+        val name = value.description
+        viewModelScope.launch {
+            val res = settingsRepo.setValue(SettingsRepository.KEY_SORT_TYPE, name)
+            if (!res) Toast.makeText(context, "设置失败", Toast.LENGTH_SHORT)
+        }
     }
 
     /* 当前是否处于多选模式 */

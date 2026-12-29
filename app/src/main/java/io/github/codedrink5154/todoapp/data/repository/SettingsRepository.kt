@@ -34,6 +34,9 @@ class SettingsRepository(
 
         /* “专注”页面自动展开任务 */
         val KEY_EXPAND_TASKS_IN_FOCUS = booleanPreferencesKey("expand_tasks_in_focus")
+
+        /* "待办"页面排序模式 */
+        val KEY_SORT_TYPE = stringPreferencesKey("todo_sort_type")
     }
 
     /* 更安全的数据读取,用于替代dataStore.data */
@@ -73,19 +76,21 @@ class SettingsRepository(
                 ?: DarkMode.FOLLOW_SYSTEM
         }
 
-    // 写入
-    // 先转换成字符串再写入，毕竟DataStore原生不支持存枚举~😡
-    suspend fun setDarkMode(value: DarkMode): Boolean =
+    /** 枚举设置写入 **/
+    // 由于枚举无法直接写入，调用方需要将写入的枚举值转换为String
+    suspend fun setEnumValue(key: Preferences.Key<String>, value: String): Boolean =
         safeEdit {
-            it[KEY_DARK_MODE] = value.key
+            it[key] = value
         }
 
+    /** 普通设置读取 **/
     fun <T> getValue(key: Preferences.Key<T>, default: T): Flow<T> {
         return safeData.map {
             it[key] ?: default
         }
     }
 
+    /** 普通设置写入**/
     suspend fun <T> setValue(key: Preferences.Key<T>, value: T): Boolean =
         safeEdit { it[key] = value }
 

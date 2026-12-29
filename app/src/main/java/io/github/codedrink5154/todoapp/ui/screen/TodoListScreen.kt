@@ -81,6 +81,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.UserEntity
+import io.github.codedrink5154.todoapp.data.repository.SettingsRepository
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.ui.components.ExpandContainer
 import io.github.codedrink5154.todoapp.ui.components.MediumTodoRow
@@ -94,6 +95,7 @@ import io.github.codedrink5154.todoapp.utils.sortTasks
 import io.github.codedrink5154.todoapp.utils.toStringZHCNWithComparison
 import io.github.codedrink5154.todoapp.viewmodel.AppViewModel
 import io.github.codedrink5154.todoapp.viewmodel.Page
+import io.github.codedrink5154.todoapp.viewmodel.SettingVMFactory
 import io.github.codedrink5154.todoapp.viewmodel.TodoViewModel
 import io.github.codedrink5154.todoapp.viewmodel.ViewModelFactory
 import kotlinx.coroutines.delay
@@ -111,7 +113,8 @@ fun TodoListScreen(
     val context = LocalContext.current
     val database = DatabaseProvider.getDatabase(context)
     val repository = TaskRepository(taskDao = database.taskDao())
-    val factory = ViewModelFactory(repository)
+    val settingRepo = SettingsRepository(context.applicationContext)
+    val factory = SettingVMFactory(repository, settingRepo)
     val todoViewModel: TodoViewModel = viewModel(factory = factory)
     val currentUser: UserEntity? = appViewModel.currentUser.collectAsStateWithLifecycle().value
 
@@ -127,7 +130,8 @@ fun TodoListScreen(
     val isEditing by todoViewModel.isEditing.collectAsStateWithLifecycle()
 
     /* 用户选择的排序模式 */
-    val sortType by todoViewModel.sortType.collectAsStateWithLifecycle()
+    val sortTypeStr by todoViewModel.sortType.collectAsStateWithLifecycle()
+    val sortType = SortType.entries.firstOrNull { it.description == sortTypeStr } ?: SortType.CREATE
 
     /* 订阅任务选择有关值 */
     val selectedTasks by todoViewModel.selectedTasks.collectAsStateWithLifecycle()
@@ -216,7 +220,7 @@ fun TodoListScreen(
                 ) {
                     // 排序选择按钮
                     SortTypeSelectButton(sortType) {
-                        todoViewModel.switchSortMode(it)
+                        todoViewModel.switchSortMode(it, context.applicationContext)
                     }
                     // 多选按钮
                     IconButton(
