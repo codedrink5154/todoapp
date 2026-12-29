@@ -189,10 +189,17 @@ fun TodoListScreen(
     /* 列表状态 */
     val listState = rememberLazyListState()
 
-    LaunchedEffect(isEditorOpen) {
-        if (!isEditorOpen) {
-            delay(100.milliseconds)
-            listState.animateScrollToItem(0)
+    val shouldListToTop by todoViewModel.shouldListToTop.collectAsStateWithLifecycle()
+
+    LaunchedEffect(shouldListToTop) {
+
+        if (shouldListToTop) {
+            try {
+                delay(100.milliseconds)
+                listState.animateScrollToItem(0)
+            } finally {
+                todoViewModel.updateFlag(false)
+            }
         }
     }
 

@@ -49,12 +49,24 @@ class TodoViewModel(
         initialValue = SortType.CREATE.key
     )
 
+    /* 更新排序模式 */
     fun switchSortMode(value: SortType, context: Context) {
         val key = value.key
         viewModelScope.launch {
             val res = settingsRepo.setValue(SettingsRepository.KEY_SORT_TYPE, key)
             if (!res) Toast.makeText(context, "设置失败", Toast.LENGTH_SHORT).show()
         }
+        updateFlag(true)
+    }
+
+    /* 标记列表是否需要回滚到最上方 */
+    // 真 - 回到上方; 假 - 无视
+    private var _shouldListToTop = MutableStateFlow(false)
+    val shouldListToTop = _shouldListToTop.asStateFlow()
+
+    /* 更新标记 */
+    fun updateFlag(value: Boolean) {
+        _shouldListToTop.update { value }
     }
 
     /* 当前是否处于多选模式 */
@@ -176,6 +188,10 @@ class TodoViewModel(
 
         viewModelScope.launch {
             repository.createNewTask(newTask)
+        }
+
+        if (title.isNotEmpty()) {
+            updateFlag(true)
         }
 
         addTaskDone()
