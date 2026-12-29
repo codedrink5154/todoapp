@@ -53,6 +53,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -860,9 +861,9 @@ fun ShowRemindSet(viewModel: TodoViewModel, goBack: () -> Unit) {
         }
 
         Surface(
-            modifier = Modifier.height(60.dp).padding(horizontal = 10.dp).fillMaxWidth()
+            modifier = Modifier.height(50.dp).padding(horizontal = 10.dp).fillMaxWidth()
                 .clickable { viewModel.updateRemind(timeBefore) },
-            shape = RoundedCornerShape(20),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surface,
             border = if (highlight) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
         ) {
@@ -873,7 +874,8 @@ fun ShowRemindSet(viewModel: TodoViewModel, goBack: () -> Unit) {
             ) {
                 Icon(
                     if (timeBefore == null) Icons.Default.NotificationsOff else Icons.Default.NotificationsActive,
-                    "用作时间的图标"
+                    "用作时间的图标",
+                    modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = text,
@@ -899,7 +901,7 @@ fun ShowRemindSet(viewModel: TodoViewModel, goBack: () -> Unit) {
                 top = 12.dp,
                 bottom = 12.dp,
             ),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         /* 页面的主题内容: 可以选择的提醒时间 */
         TimeSetRow(null) // 不提醒
@@ -908,7 +910,6 @@ fun ShowRemindSet(viewModel: TodoViewModel, goBack: () -> Unit) {
         TimeSetRow(30)
         TimeSetRow(60)
         TimeSetRow(120)
-        Spacer(Modifier.height(2.dp))
         BackBar(goBack)
     }
 }
