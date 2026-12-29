@@ -17,7 +17,6 @@ class ViewModelFactory<T>(
     ): T {
         return when (modelClass) {
             AuthViewModel::class.java -> AuthViewModel(repository as UserRepository) as T
-            TodoViewModel::class.java -> TodoViewModel(repository as TaskRepository) as T
             SettingsViewModel::class.java -> SettingsViewModel(repository as SettingsRepository) as T
 
             else -> throw IllegalArgumentException("未知的ViewModel Class")
@@ -37,6 +36,7 @@ class SettingVMFactory<T>(
     ): T {
         return when (modelClass) {
             FocusViewModel::class.java -> FocusViewModel(repository as TaskRepository, settingRepo) as T
+            TodoViewModel::class.java -> TodoViewModel(repository as TaskRepository, settingRepo) as T
 
             else -> throw IllegalArgumentException("未知的ViewModel Class")
         }
