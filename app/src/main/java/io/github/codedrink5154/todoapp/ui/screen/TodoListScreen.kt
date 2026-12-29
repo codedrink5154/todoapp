@@ -855,10 +855,8 @@ fun ShowRemindSet(viewModel: TodoViewModel, goBack: () -> Unit) {
         val text = when (timeBefore) {
             null -> "不提醒"
             0 -> "截止时提醒"
-            60 -> "1 小时前"
-            120 -> "2 小时前"
-            1440 -> "一天前"
-            else -> "$timeBefore 分钟前提醒"
+            else -> if (timeBefore % 60 == 0) "${timeBefore / 60} 小时前" else "$timeBefore 分钟前"
+
         }
 
         Surface(
@@ -907,7 +905,7 @@ fun ShowRemindSet(viewModel: TodoViewModel, goBack: () -> Unit) {
         TimeSetRow(null) // 不提醒
         TimeSetRow(0) // 在截止时间提醒
         TimeSetRow(5)
-        TimeSetRow(15)
+        TimeSetRow(30)
         TimeSetRow(60)
         TimeSetRow(120)
         Spacer(Modifier.height(2.dp))
