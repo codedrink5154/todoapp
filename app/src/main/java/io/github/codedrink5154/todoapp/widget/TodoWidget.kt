@@ -16,6 +16,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.CheckBox
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
@@ -32,39 +33,57 @@ import androidx.glance.layout.padding
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.github.codedrink5154.todoapp.MainActivity
-import io.github.codedrink5154.todoapp.ui.theme.TodoAppTheme
+import io.github.codedrink5154.todoapp.data.PreferencesManager
+import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
+import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
+import io.github.codedrink5154.todoapp.data.repository.TaskRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class TodoWidget : GlanceAppWidget() {
-    companion object {
-        val todoList = listOf(
-            "开发小组件功能",
-            "买咖啡☕",
-            "吃饭"
-        )
-    }
-
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        var todoList: List<TaskEntity> = emptyList()
+        var taskCount = 0
+        withContext(Dispatchers.IO) {
+            val database = DatabaseProvider.getDatabase(context)
+            val taskDao = database.taskDao()
+            val prefs = PreferencesManager(context)
+            val userId = prefs.loadSavedUserId()
+            val taskRepo = TaskRepository(taskDao)
+            todoList = taskRepo.getTaskByIdLimit10(userId)
+            taskCount = taskRepo.getTaskCount(userId)
+        }
+
         provideContent {
             GlanceTheme(
                 colors = WidgetTheme.colorScheme
             ) {
-                LazyColumn(
+                Column(
                     modifier = GlanceModifier.fillMaxSize().background(GlanceTheme.colors.background)
                         .clickable(
                             actionStartActivity<MainActivity>()
                         )
-
                 ) {
-                    item {
+                    Row(
+                        modifier = GlanceModifier.padding(horizontal = 14.dp, vertical = 6.dp).fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
-                            text = "待办列表:",
-                            modifier = GlanceModifier.padding(horizontal = 14.dp, vertical = 6.dp).fillMaxWidth(),
-                            style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 18.sp)
+                            text = "AutoGTD",
+                            style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 20.sp)
                         )
-                        Spacer(GlanceModifier.height(2.dp))
+                        Spacer(GlanceModifier.defaultWeight())
+                        if (taskCount != 0)
+                            Text(
+                                text = "$taskCount 项任务",
+                                style = TextStyle(color = GlanceTheme.colors.secondary, fontSize = 12.sp)
+                            )
                     }
-                    items(todoList) { task ->
-                        TaskRow(task)
+                    Spacer(GlanceModifier.heeight(2.dp))
+                    LazyColumn {
+                        items(todoList) { task ->
+                            TaskRow(task.title)
+                        }
                     }
                 }
             }
@@ -79,12 +98,8 @@ fun TaskRow(text: String) {
         modifier = GlanceModifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)
     ) {
         Text(
-            text = "○ ",
-            style = TextStyle(color = GlanceTheme.colors.secondary)
-        )
-        Text(
-            text = text,
-            style = TextStyle(color = GlanceTheme.colors.onBackground)
+            text = "∙ $text",
+            style = TextStyle(color = GlanceTheme.colors.onBackground, fontSize = 15.sp)
         )
     }
 }

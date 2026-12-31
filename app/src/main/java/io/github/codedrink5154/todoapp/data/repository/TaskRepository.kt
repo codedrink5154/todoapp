@@ -13,6 +13,16 @@ class TaskRepository(
         return taskDao.getAllTasks()
     }
 
+    /* 获取任务，但是只取前10个，用于小组件 */
+    suspend fun getTaskByIdLimit10(ownerId: Int): List<TaskEntity> {
+        return taskDao.getTasksByIdLimit10(ownerId)
+    }
+
+    /* 获取未完成任务数量，用于小组件 */
+    suspend fun getTaskCount(ownerId: Int): Int {
+        return taskDao.getTaskCount(ownerId)
+    }
+
     /* 通过用户Id获取该用户的任务 */
     fun getTaskByUserId(ownerId: Int): Flow<List<TaskEntity>> {
         Log.d("TaskRepository", "获取了用户 $ownerId 的任务")
