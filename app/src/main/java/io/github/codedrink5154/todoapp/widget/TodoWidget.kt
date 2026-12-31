@@ -21,6 +21,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
@@ -79,7 +80,7 @@ class TodoWidget : GlanceAppWidget() {
                                 style = TextStyle(color = GlanceTheme.colors.secondary, fontSize = 12.sp)
                             )
                     }
-                    Spacer(GlanceModifier.heeight(2.dp))
+                    Spacer(GlanceModifier.height(2.dp))
                     LazyColumn {
                         items(todoList) { task ->
                             TaskRow(task.title)
@@ -89,6 +90,11 @@ class TodoWidget : GlanceAppWidget() {
             }
         }
     }
+}
+
+/* 更新待办小组件 */
+suspend fun updateTodoWidget(context: Context) {
+    TodoWidget().updateAll(context.applicationContext)
 }
 
 @Composable

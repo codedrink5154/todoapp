@@ -421,7 +421,7 @@ fun TodoListScreen(
             title = draftTitle,
             onTitleChange = todoViewModel::updateTitle,
             onDismiss = todoViewModel::addTaskDone,
-            onSend = todoViewModel::addNewTask,
+            onSend = { todoViewModel.addNewTask(context) },
         )
     }
 }

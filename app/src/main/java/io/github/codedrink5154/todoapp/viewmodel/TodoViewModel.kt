@@ -11,6 +11,7 @@ import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.utils.SortType
 import io.github.codedrink5154.todoapp.utils.cancelNotificationAlarm
 import io.github.codedrink5154.todoapp.utils.syncAlarmWithTask
+import io.github.codedrink5154.todoapp.widget.updateTodoWidget
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -170,7 +171,7 @@ class TodoViewModel(
 
     /* 创建一个新任务，将其加入到列表中 */
     /* 该函数仅能被任务编辑器调用 */
-    fun addNewTask() {
+    fun addNewTask(context: Context) {
         val title = _title.value.trim()
         if (title.isEmpty()) return
 
@@ -188,6 +189,7 @@ class TodoViewModel(
 
         viewModelScope.launch {
             repository.createNewTask(newTask)
+            updateTodoWidget(context)
         }
 
         if (title.isNotEmpty()) {
@@ -212,6 +214,7 @@ class TodoViewModel(
 
         viewModelScope.launch {
             repository.updateTask(newTask)
+            updateTodoWidget(context)
         }
     }
 
@@ -252,7 +255,7 @@ class TodoViewModel(
     }
 
     // 将编辑器中的内容同步到列表中
-    fun syncToList(): TaskEntity? {
+    fun syncToList(context: Context): TaskEntity? {
         val index = todoList.value.indexOfFirst { it.id == _id.value }
         if (index < 0) return null
         val draftTitle = _title.value.trim() // 取得新标题
@@ -268,6 +271,7 @@ class TodoViewModel(
         // 写入数据库
         viewModelScope.launch {
             repository.updateTask(newTask)
+            updateTodoWidget(context)
         }
         return newTask
     }
@@ -279,7 +283,7 @@ class TodoViewModel(
 
     /* 关闭任务编辑器 */
     fun closeEditor(context: Context) {
-        val newTask = syncToList()
+        val newTask = syncToList(context)
         // 使用作用域函数(let)简化语法
         newTask?.let {
             syncAlarmWithTask(context, it)
@@ -300,6 +304,7 @@ class TodoViewModel(
         }
         viewModelScope.launch {
             repository.deleteTask(task)
+            updateTodoWidget(context)
         }
     }
 

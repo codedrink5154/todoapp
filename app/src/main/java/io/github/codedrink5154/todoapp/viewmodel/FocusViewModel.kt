@@ -9,6 +9,7 @@ import io.github.codedrink5154.todoapp.data.repository.TaskRepository
 import io.github.codedrink5154.todoapp.notification.NotificationHelper
 import io.github.codedrink5154.todoapp.utils.NotificationPermission
 import io.github.codedrink5154.todoapp.utils.syncAlarmWithTask
+import io.github.codedrink5154.todoapp.widget.updateTodoWidget
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -112,6 +113,7 @@ class FocusViewModel(
 
         viewModelScope.launch {
             repo.updateTask(newTask)
+            updateTodoWidget(context)
         }
     }
 
