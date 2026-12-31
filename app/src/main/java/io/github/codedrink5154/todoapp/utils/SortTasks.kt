@@ -15,7 +15,20 @@ fun List<TaskEntity>.sortTasks(sortType: SortType): List<TaskEntity> {
         // 如果按照创建时间排序就直接返回
         SortType.CREATE -> this
         // 按截止时间排序考虑空值情况
-        SortType.DEADLINE -> this.sortedBy { it.deadline ?: Long.MAX_VALUE }
-        SortType.REMIND -> this.sortedBy { transformRemindTime(it.remind, it.deadline) ?: Long.MAX_VALUE }
+        SortType.DEADLINE -> this.sortedBy {
+            when {
+                it.pinned -> -1
+                it.deadline == null -> Long.MAX_VALUE
+                else -> it.deadline
+            }
+        }
+
+        SortType.REMIND -> this.sortedBy {
+            when {
+                it.pinned -> -1
+                transformRemindTime(it.remind, it.deadline) == null -> Long.MAX_VALUE
+                else -> transformRemindTime(it.remind, it.deadline)
+            }
+        }
     }
 }
