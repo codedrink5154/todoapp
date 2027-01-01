@@ -81,11 +81,21 @@ class TodoWidget : GlanceAppWidget() {
                             )
                     }
                     Spacer(GlanceModifier.height(2.dp))
-                    LazyColumn {
-                        items(todoList) { task ->
-                            TaskRow(task.title)
+                    if (taskCount != 0)
+                        LazyColumn {
+                            items(todoList) { task ->
+                                TaskRow(task.title)
+                            }
                         }
-                    }
+                    else
+                        Text(
+                            text = "没有任务~",
+                            style = TextStyle(
+                                color = GlanceTheme.colors.secondary,
+                                fontSize = 14.sp
+                            ),
+                            modifier = GlanceModifier.padding(horizontal = 18.dp)
+                        )
                 }
             }
         }
