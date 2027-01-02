@@ -30,18 +30,18 @@ class TodoWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         Log.d("TodoWidget", "执行provideGlance")
         var taskCount = 0
-        Log.d("TodoWidget", "正在更新任务")
         val database = DatabaseProvider.getDatabase(context)
         val taskDao = database.taskDao()
         val prefs = PreferencesManager(context)
         val userId = prefs.loadSavedUserId()
         val taskRepo = TaskRepository(taskDao)
         taskCount = taskRepo.getTaskCount(userId)
-        Log.d("TodoWidget", "任务更新完成")
 
-        Log.d("TodoWidget", "开始加载UI")
         provideContent {
+            Log.d("TodoWidget", "开始加载UI")
+            Log.d("TodoWidget", "开始更新任务")
             val todoList = taskRepo.getTaskByIdLimit10(userId).collectAsState(emptyList<TaskEntity>())
+            Log.d("TodoWidget", "任务更新完成")
             GlanceTheme(
                 colors = WidgetTheme.colorScheme
             ) {
