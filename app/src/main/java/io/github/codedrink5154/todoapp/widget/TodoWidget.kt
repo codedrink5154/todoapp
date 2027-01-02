@@ -1,36 +1,23 @@
 package io.github.codedrink5154.todoapp.widget
 
-import android.R
 import android.content.Context
-import android.widget.Toast
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import android.util.Log
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.Button
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
-import androidx.glance.appwidget.CheckBox
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
-import androidx.glance.layout.Alignment
-import androidx.glance.layout.Column
-import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.height
-import androidx.glance.layout.padding
+import androidx.glance.layout.*
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.github.codedrink5154.todoapp.MainActivity
@@ -38,24 +25,23 @@ import io.github.codedrink5154.todoapp.data.PreferencesManager
 import io.github.codedrink5154.todoapp.data.local.DatabaseProvider
 import io.github.codedrink5154.todoapp.data.local.entity.TaskEntity
 import io.github.codedrink5154.todoapp.data.repository.TaskRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 class TodoWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        var todoList: List<TaskEntity> = emptyList()
+        Log.d("TodoWidget", "执行provideGlance")
         var taskCount = 0
-        withContext(Dispatchers.IO) {
-            val database = DatabaseProvider.getDatabase(context)
-            val taskDao = database.taskDao()
-            val prefs = PreferencesManager(context)
-            val userId = prefs.loadSavedUserId()
-            val taskRepo = TaskRepository(taskDao)
-            todoList = taskRepo.getTaskByIdLimit10(userId)
-            taskCount = taskRepo.getTaskCount(userId)
-        }
+        Log.d("TodoWidget", "正在更新任务")
+        val database = DatabaseProvider.getDatabase(context)
+        val taskDao = database.taskDao()
+        val prefs = PreferencesManager(context)
+        val userId = prefs.loadSavedUserId()
+        val taskRepo = TaskRepository(taskDao)
+        taskCount = taskRepo.getTaskCount(userId)
+        Log.d("TodoWidget", "任务更新完成")
 
+        Log.d("TodoWidget", "开始加载UI")
         provideContent {
+            val todoList = taskRepo.getTaskByIdLimit10(userId).collectAsState(emptyList<TaskEntity>())
             GlanceTheme(
                 colors = WidgetTheme.colorScheme
             ) {
@@ -83,7 +69,7 @@ class TodoWidget : GlanceAppWidget() {
                     Spacer(GlanceModifier.height(2.dp))
                     if (taskCount != 0)
                         LazyColumn {
-                            items(todoList) { task ->
+                            items(todoList.value) { task ->
                                 TaskRow(task.title)
                             }
                         }
@@ -104,6 +90,7 @@ class TodoWidget : GlanceAppWidget() {
 
 /* 更新待办小组件 */
 suspend fun updateTodoWidget(context: Context) {
+    Log.d("TodoWidget", "正在更新小组件")
     TodoWidget().updateAll(context.applicationContext)
 }
 

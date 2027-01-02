@@ -27,7 +27,7 @@ interface TaskDao {
         LIMIT 10
         """
     )
-    suspend fun getTasksByIdLimit10(ownerId: Int): List<TaskEntity>
+    fun getTasksByIdLimit10(ownerId: Int): Flow<List<TaskEntity>>
 
     /* 获取未完成任务数量 */
     @Query(

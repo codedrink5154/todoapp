@@ -14,7 +14,7 @@ class TaskRepository(
     }
 
     /* 获取任务，但是只取前10个，用于小组件 */
-    suspend fun getTaskByIdLimit10(ownerId: Int): List<TaskEntity> {
+    fun getTaskByIdLimit10(ownerId: Int): Flow<List<TaskEntity>> {
         return taskDao.getTasksByIdLimit10(ownerId)
     }
 
